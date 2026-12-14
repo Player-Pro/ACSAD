@@ -43,13 +43,15 @@ header{padding:22px 0;border-bottom:1px solid var(--line)}.top{display:flex;alig
 <div class="roster" id="roster"></div>
 <p class="note" id="rosterNote">12 fictional players generated for this prototype.</p>
 </section>
-<section class="panel match">
-<span class="tag">MATCH CENTRE</span><h2>Latest result</h2>
-<div class="scoreboard"><div><div class="team-name" id="homeName">TEAM 1</div><div class="score" id="homeScore">–</div></div><div class="versus">FULL TIME</div><div><div class="team-name" id="awayName">TEAM 2</div><div class="score" id="awayScore">–</div></div></div>
-<div id="eventArea" class="empty">Your match events will appear here after simulation.</div>
+<section class="panel live-match">
+<div class="live-head"><div><span class="tag">LIVE MATCH CENTRE</span><h2>Top-down match view</h2></div><div class="live-actions"><button class="secondary" id="pauseMatch" disabled>PAUSE</button><button class="secondary" id="resetMatch">RESET</button></div></div>
+<div class="scoreboard"><div><div class="team-name" id="homeName">TEAM 1</div><div class="score" id="homeScore">0</div></div><div class="versus"><span id="clock">READY</span></div><div><div class="team-name" id="awayName">TEAM 2</div><div class="score" id="awayScore">0</div></div></div>
+<canvas id="arena" width="960" height="540" aria-label="Top-down animated sports match"></canvas>
+<p class="live-status" id="liveStatus">Choose a sport and teams, then start the match to watch the simulation.</p>
+<div id="eventArea" class="empty">Match commentary will appear here.</div>
 </section>
 </div>
-<p class="note">Prototype limitations: results are simulated with a basic randomised model. Drafting, tactics, substitutions, injuries, PlayStyles, TOTS, career saves and the full Key Moments system are not included yet.</p>
+<p class="note">Prototype limitations: this is an early automated 2D match simulation. Drafting, tactical control, substitutions, injuries, PlayStyles, TOTS, career saves and detailed sport-specific rules are not included yet.</p>
 </main>
 <script>
 const firstNames=['Alex','Jordan','Taylor','Morgan','Riley','Casey','Jamie','Avery','Cameron','Dylan','Harper','Kai','Logan','Mason','Noah','Parker','Quinn','Reese','Sam','Toby','Elliot','Finley','Hayden','Jesse','Luca','Rowan','Sasha','Zane'];
