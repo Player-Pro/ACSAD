@@ -174,6 +174,40 @@ function matchPairings(clubs,round){
  for(let i=0;i<n/2;i++){let a=list[i],b=list[n-1-i];if(a&&b)pairs.push(round%2?[b,a]:[a,b]);}
  const fixed=list[0],rot=list.slice(1);rot.unshift(rot.pop());list.splice(0,list.length,fixed,...rot);return pairs;
 }
+function simulateT20Innings(battingClub,bowlingClub,rng){
+ const batters=world.squads[battingClub.id].Cricket.slice(0,11).map(p=>({id:p.id,name:p.name,runs:0,balls:0,fours:0,sixes:0,out:false,dismissal:'not out'}));
+ const bowlers=world.squads[bowlingClub.id].Cricket.filter(p=>p.position==='Bowler'||p.position==='All-rounder').slice(0,5).map(p=>({id:p.id,name:p.name,balls:0,maidens:0,runs:0,wickets:0}));
+ while(bowlers.length<5){const p=world.squads[bowlingClub.id].Cricket[bowlers.length];bowlers.push({id:p.id,name:p.name,balls:0,maidens:0,runs:0,wickets:0});}
+ let total=0,wickets=0,legal=0,extras=0,overRuns=0,batIndex=0;
+ const active=()=>{while(batIndex<batters.length&&batters[batIndex].out)batIndex++;return batters[batIndex];};
+ while(legal<120&&wickets<10){
+  const over=Math.floor(legal/6),bowler=bowlers[over%5],batter=active();
+  if(!batter)break;
+  const skill=(battingClub.ratings.Cricket-bowlingClub.ratings.Cricket)*.001;
+  const x=rng(), wicketChance=Math.max(.018,Math.min(.065,.035-skill*.35));
+  let runs=0,legalBall=true,isWicket=false;
+  if(x<wicketChance){isWicket=true;batter.balls++;batter.out=true;batter.dismissal='c '+bowler.name+' b '+bowler.name;bowler.wickets++;wickets++;}
+  else if(x<wicketChance+.355){runs=0;batter.balls++;}
+  else if(x<wicketChance+.355+.34){runs=1;batter.balls++;}
+  else if(x<wicketChance+.355+.34+.105){runs=2;batter.balls++;}
+  else if(x<wicketChance+.355+.34+.105+.012){runs=3;batter.balls++;}
+  else if(x<wicketChance+.355+.34+.105+.012+.13){runs=4;batter.balls++;batter.fours++;}
+  else {runs=6;batter.balls++;batter.sixes++;}
+  if(rng()<.018){runs++;extras++;legalBall=false;}
+  if(legalBall){legal++;bowler.balls++;}
+  total+=runs;bowler.runs+=runs;overRuns+=runs;
+  if(legalBall&&legal%6===0){if(overRuns===0)bowler.maidens++;overRuns=0;}
+  if(!isWicket&&runs%2===1){const current=batIndex;batIndex=Math.min(batters.length-1,batIndex+1);if(current!==batIndex&&batters[batIndex].out)active();}
+ }
+ if(legal%6!==0&&overRuns===0)overRuns=0;
+ const balls=batters.reduce((n,p)=>n+p.balls,0);
+ return {total,wickets,overs:Math.floor(legal/6)+'.'+(legal%6),legalBalls:legal,extras,batters,bowlers};
+}
+function cricketCardHTML(inn,heading){
+ const strike=p=>p.balls?(p.runs*100/p.balls).toFixed(1):'0.0';
+ const economy=b=>b.balls?(b.runs/(b.balls/6)).toFixed(2):'0.00';
+ return '<h4>'+heading+' · '+inn.total+'/'+inn.wickets+' ('+inn.overs+' ov)</h4><div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>BATTER</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th><th class="num">SR</th></tr></thead><tbody>'+inn.batters.filter(p=>p.balls||p.runs||p.out).map(p=>'<tr><td>'+p.name+'<div class="vt-player-club">'+p.dismissal+'</div></td><td class="num"><b>'+p.runs+'</b></td><td class="num">'+p.balls+'</td><td class="num">'+p.fours+'</td><td class="num">'+p.sixes+'</td><td class="num">'+strike(p)+'</td></tr>').join('')+'</tbody></table></div><p class="vt-note">Extras: '+inn.extras+' · Total: '+inn.total+'/'+inn.wickets+'</p><h4>Bowling</h4><div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>BOWLER</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th><th class="num">Econ</th></tr></thead><tbody>'+inn.bowlers.map(b=>'<tr><td>'+b.name+'</td><td class="num">'+Math.floor(b.balls/6)+'.'+(b.balls%6)+'</td><td class="num">'+b.maidens+'</td><td class="num">'+b.runs+'</td><td class="num"><b>'+b.wickets+'</b></td><td class="num">'+economy(b)+'</td></tr>').join('')+'</tbody></table></div>';
+}
 function simulateRound(){
  const sp=sports[(world.cycle-1)%sports.length];
  Object.keys(world.leagues).forEach(key=>{
@@ -181,7 +215,7 @@ function simulateRound(){
   matchPairings(clubs,roundNo).forEach(([home,away],idx)=>{
    const ratingH=home.ratings[sp],ratingA=away.ratings[sp],r=rand(hash(key+sp+world.season+world.cycle+home.id+away.id+idx));
    let h,a;
-   if(sp==='Cricket'){h=Math.max(70,Math.round(105+ratingH*2.8+(r()-.5)*65));a=Math.max(70,Math.round(105+ratingA*2.8+(r()-.5)*65));}
+   if(sp==='Cricket'){var firstInnings=simulateT20Innings(home,away,r),secondInnings=simulateT20Innings(away,home,r);h=firstInnings.total;a=secondInnings.total;}
    else if(sp==='Basketball'){h=Math.round(65+ratingH*.65+(r()-.5)*30);a=Math.round(65+ratingA*.65+(r()-.5)*30);}
    else if(sp==='Handball'){h=Math.round(17+ratingH*.22+(r()-.5)*12);a=Math.round(17+ratingA*.22+(r()-.5)*12);}
    else{
@@ -196,7 +230,7 @@ function simulateRound(){
    const rows=world.standings[key][sp],rh=rows.find(x=>x.id===home.id),ra=rows.find(x=>x.id===away.id);
    updatePlayerMatch(home,away,sp,h,a,r);updatePlayerMatch(away,home,sp,a,h,r);
    [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;row.for+=f;row.against+=o;if(f>o){row.w++;row.pts+=3;}else if(f===o){row.d++;row.pts+=1;}else{row.l++;}});
-   world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a});
+   world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a,...(sp==='Cricket'?{scorecard:{first:firstInnings,second:secondInnings}}:{})});
   });
  });
  world.results=world.results.slice(0,1200);
@@ -218,7 +252,7 @@ function renderTable(){
 }
 function renderFixtures(){
  const key=selectedKey(),sp=$('sport').value,results=world.results.filter(x=>x.country+'|'+x.region===key&&x.sport===sp).slice(0,20);
- $('viewContent').innerHTML=results.length?'<div class="vt-fixtures">'+results.map(x=>'<div class="vt-fixture"><div class="home">'+x.home+'<small>HOME</small></div><div class="vt-score">'+x.h+' – '+x.a+'<small>Cycle '+x.cycle+'</small></div><div class="away">'+x.away+'<small>AWAY</small></div></div>').join('')+'</div>':'<div class="vt-empty">No results yet for this sport. Results appear as the world advances through its cycles.</div>';
+ $('viewContent').innerHTML=results.length?'<div class="vt-fixtures">'+results.map((x,i)=>'<details class="vt-comp"><summary class="vt-fixture"><span class="home">'+x.home+'<small>HOME</small></span><span class="vt-score">'+x.h+' – '+x.a+'<small>Cycle '+x.cycle+'</small></span><span class="away">'+x.away+'<small>AWAY</small></span></summary>'+(sp==='Cricket'&&x.scorecard?cricketCardHTML(x.scorecard.first,x.home)+'<div style="height:18px"></div>'+cricketCardHTML(x.scorecard.second,x.away):'')+'</details>').join('')+'</div>':'<div class="vt-empty">No results yet for this sport. Results appear as the world advances through its cycles.</div>';
 }
 function renderClubs(){
  $('viewContent').innerHTML='<div class="vt-competition-grid">'+league().map(c=>'<article class="vt-comp"><strong>'+c.name+'</strong><p>'+c.city+' · '+sports.map(s=>s+': '+c.ratings[s]).join(' · ')+'</p></article>').join('')+'</div>';
