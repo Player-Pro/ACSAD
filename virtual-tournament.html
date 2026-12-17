@@ -132,22 +132,23 @@ function matchPairings(clubs,round){
  const fixed=list[0],rot=list.slice(1);rot.unshift(rot.pop());list.splice(0,list.length,fixed,...rot);return pairs;
 }
 function simulateRound(){
- const country=$('country').value,region=$('region').value,key=country+'|'+region,sp=sports[(world.cycle-1)%sports.length];
- const clubs=world.leagues[key],roundNo=Math.floor((world.cycle-1)/sports.length);
- const pairings=matchPairings(clubs,roundNo);
- pairings.forEach(([home,away],idx)=>{
-  const ratingH=home.ratings[sp],ratingA=away.ratings[sp],r=rand(hash(key+sp+world.season+world.cycle+home.id+away.id+idx));
-  let h,a;
-  if(sp==='Cricket'){h=Math.max(70,Math.round(105+ratingH*2.8+(r()-.5)*65));a=Math.max(70,Math.round(105+ratingA*2.8+(r()-.5)*65));}
-  else if(sp==='Basketball'){h=Math.round(65+ratingH*.65+(r()-.5)*30);a=Math.round(65+ratingA*.65+(r()-.5)*30);}
-  else if(sp==='Handball'){h=Math.round(17+ratingH*.22+(r()-.5)*12);a=Math.round(17+ratingA*.22+(r()-.5)*12);}
-  else{h=Math.round(1+ratingH/24+r()*3);a=Math.round(1+ratingA/24+r()*3);}
-  if(h===a){if(r()>.5)h++;else a++;}
-  const rows=world.standings[key][sp],rh=rows.find(x=>x.id===home.id),ra=rows.find(x=>x.id===away.id);
-  [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;row.for+=f;row.against+=o;if(f>o){row.w++;row.pts+=3;}else{row.l++;}});
-  world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a});
+ const sp=sports[(world.cycle-1)%sports.length];
+ Object.keys(world.leagues).forEach(key=>{
+  const [country,region]=key.split('|'),clubs=world.leagues[key],roundNo=Math.floor((world.cycle-1)/sports.length);
+  matchPairings(clubs,roundNo).forEach(([home,away],idx)=>{
+   const ratingH=home.ratings[sp],ratingA=away.ratings[sp],r=rand(hash(key+sp+world.season+world.cycle+home.id+away.id+idx));
+   let h,a;
+   if(sp==='Cricket'){h=Math.max(70,Math.round(105+ratingH*2.8+(r()-.5)*65));a=Math.max(70,Math.round(105+ratingA*2.8+(r()-.5)*65));}
+   else if(sp==='Basketball'){h=Math.round(65+ratingH*.65+(r()-.5)*30);a=Math.round(65+ratingA*.65+(r()-.5)*30);}
+   else if(sp==='Handball'){h=Math.round(17+ratingH*.22+(r()-.5)*12);a=Math.round(17+ratingA*.22+(r()-.5)*12);}
+   else{h=Math.round(1+ratingH/24+r()*3);a=Math.round(1+ratingA/24+r()*3);}
+   if(h===a){if(r()>.5)h++;else a++;}
+   const rows=world.standings[key][sp],rh=rows.find(x=>x.id===home.id),ra=rows.find(x=>x.id===away.id);
+   [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;row.for+=f;row.against+=o;if(f>o){row.w++;row.pts+=3;}else{row.l++;}});
+   world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a});
+  });
  });
- world.results=world.results.slice(0,400);
+ world.results=world.results.slice(0,1200);
  world.cycle++;
  if(world.cycle>21){world.cycle=1;world.season++;world.history.unshift({season:world.season-1,endedAt:Date.now()});}
  world.lastCycleAt=Date.now();save();
