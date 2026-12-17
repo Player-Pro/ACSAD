@@ -1,4 +1,4 @@
-const CACHE='acsad-app-v1';
+const CACHE='acsad-app-v2';
 const APP_SHELL=['./app.html','./app.css','./app.js','./logo.svg','./manifest.json'];
 
 self.addEventListener('install',event=>{
