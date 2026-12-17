@@ -228,7 +228,7 @@ function matchPairings(clubs,round){
  for(let i=0;i<n/2;i++){let a=list[i],b=list[n-1-i];if(a&&b)pairs.push(round%2?[b,a]:[a,b]);}
  const fixed=list[0],rot=list.slice(1);rot.unshift(rot.pop());list.splice(0,list.length,fixed,...rot);return pairs;
 }
-function simulateT20Innings(battingClub,bowlingClub,rng){
+function simulateT20Innings(battingClub,bowlingClub,rng,target=null){
  const batters=world.squads[battingClub.id].Cricket.slice(0,11).map(p=>({id:p.id,name:p.name,runs:0,balls:0,fours:0,sixes:0,out:false,dismissal:'did not bat'}));
  const bowlingSquad=world.squads[bowlingClub.id].Cricket;
  const bowlingChoices=bowlingSquad.filter(p=>p.position==='Bowler'||p.position==='All-rounder');
@@ -237,7 +237,7 @@ function simulateT20Innings(battingClub,bowlingClub,rng){
  const bowlers=selectedBowlers.map(p=>({id:p.id,name:p.name,balls:0,maidens:0,runs:0,wickets:0}));
  let total=0,wickets=0,legal=0,extras=0,overRuns=0,nextBatter=2,striker=0,nonStriker=1;
  const skill=(battingClub.ratings.Cricket-bowlingClub.ratings.Cricket)*.001;
- while(legal<120&&wickets<10&&total<240&&striker!==null){
+ while(legal<120&&wickets<10&&total<240&&striker!==null&&(target===null||total<target)){
   const over=Math.floor(legal/6),bowler=bowlers[over%5],batter=batters[striker];
   if(batter.dismissal==='did not bat')batter.dismissal='not out';
   let batterRuns=0,extraRuns=0,legalBall=true,isWicket=false;
@@ -289,7 +289,7 @@ function simulateRound(){
   matchPairings(clubs,roundNo).forEach(([home,away],idx)=>{
    const ratingH=home.ratings[sp],ratingA=away.ratings[sp],r=rand(hash(key+sp+world.season+world.cycle+home.id+away.id+idx));
    let h,a;
-   if(sp==='Cricket'){var firstInnings=simulateT20Innings(home,away,r),secondInnings=simulateT20Innings(away,home,r);h=firstInnings.total;a=secondInnings.total;}
+   if(sp==='Cricket'){var firstInnings=simulateT20Innings(home,away,r),secondInnings=simulateT20Innings(away,home,r,firstInnings.total+1);h=firstInnings.total;a=secondInnings.total;}
    else if(sp==='Basketball'){h=Math.round(65+ratingH*.65+(r()-.5)*30);a=Math.round(65+ratingA*.65+(r()-.5)*30);}
    else if(sp==='Handball'){h=Math.round(17+ratingH*.22+(r()-.5)*12);a=Math.round(17+ratingA*.22+(r()-.5)*12);}
    else{
