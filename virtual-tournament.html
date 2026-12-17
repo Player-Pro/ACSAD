@@ -221,6 +221,17 @@ function addNationalCompetition(w){
 }
 function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);return raw;}}catch(e){}return freshWorld();}
 let world=load(),view='table',selectedMatch=null;ensureSquads();
+function upgradeFootballResults(){
+ let changed=false;
+ world.results.forEach(match=>{
+  if(match.sport!=='Football'||match.football)return;
+  const key=match.country+'|'+match.region,clubs=world.leagues[key]||[];
+  const home=clubs.find(c=>c.name===match.home),away=clubs.find(c=>c.name===match.away);
+  if(home&&away){match.football=makeFootballMatch(home,away,match.h,match.a,rand(hash('football-match-'+match.season+'-'+match.cycle+'-'+match.region+'-'+match.home+'-'+match.away)));changed=true;}
+ });
+ if(changed)save();
+}
+upgradeFootballResults();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(world));$('lastSaved').textContent='Saved on this device · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){$('lastSaved').textContent='Browser storage unavailable. This prototype cannot save on this device.';}}
 function selectedKey(){return $('country').value+'|'+$('region').value;}
 function league(){return world.leagues[selectedKey()]||[];}
