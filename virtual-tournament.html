@@ -183,13 +183,13 @@ function simulateT20Innings(battingClub,bowlingClub,rng){
  while(bowlers.length<5){const p=world.squads[bowlingClub.id].Cricket[bowlers.length];bowlers.push({id:p.id,name:p.name,balls:0,maidens:0,runs:0,wickets:0});}
  let total=0,wickets=0,legal=0,extras=0,overRuns=0,batIndex=0;
  const active=()=>{while(batIndex<batters.length&&batters[batIndex].out)batIndex++;return batters[batIndex];};
- while(legal<120&&wickets<10){
+ while(legal<120&&wickets<10&&total<240){
   const over=Math.floor(legal/6),bowler=bowlers[over%5],batter=active();
   if(!batter)break;
   const skill=(battingClub.ratings.Cricket-bowlingClub.ratings.Cricket)*.001;
   const x=rng(), wicketChance=Math.max(.018,Math.min(.065,.035-skill*.35));
   let runs=0,legalBall=true,isWicket=false;
-  if(x<wicketChance){isWicket=true;batter.balls++;batter.out=true;batter.dismissal='c '+bowler.name+' b '+bowler.name;bowler.wickets++;wickets++;}
+  if(x<wicketChance){isWicket=true;batter.balls++;batter.out=true;batter.dismissal='b '+bowler.name;bowler.wickets++;wickets++;}
   else if(x<wicketChance+.355){runs=0;batter.balls++;}
   else if(x<wicketChance+.355+.34){runs=1;batter.balls++;}
   else if(x<wicketChance+.355+.34+.105){runs=2;batter.balls++;}
