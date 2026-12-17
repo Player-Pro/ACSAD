@@ -55,6 +55,7 @@ body{background:radial-gradient(circle at 85% 0%,#173657 0,transparent 34%),var(
 .vt-comp{background:#0a1b2e;border:1px solid #203a55;border-radius:12px;padding:14px}
 .vt-comp strong{display:block}.vt-comp p{font-size:.8rem;color:var(--vt-muted);margin:5px 0 0}
 .vt-empty{padding:22px;text-align:center;color:var(--vt-muted)}
+.vt-player-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}.vt-player-tools select{max-width:260px}.vt-player-name{font-weight:850}.vt-player-club{color:var(--vt-muted);font-size:.75rem}.vt-rating{font-weight:900;color:var(--vt-accent)}
 .vt-footer{padding:20px 0 34px;border-top:1px solid var(--vt-line);color:var(--vt-muted);font-size:.78rem}
 @media(max-width:760px){.vt-layout{grid-template-columns:1fr}.vt-sidebar{position:static}.vt-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.vt-panel{padding:16px}}
 @media(max-width:430px){.vt-summary{grid-template-columns:1fr 1fr}.vt-summary .vt-stat:last-child{grid-column:1/-1}.vt-competition-grid{grid-template-columns:1fr}}
@@ -84,7 +85,7 @@ body{background:radial-gradient(circle at 85% 0%,#173657 0,transparent 34%),var(
 <section class="vt-panel">
 <div class="vt-mainhead"><div><span class="vt-tag" id="competitionTag">AUSTRALIA · WESTERN AUSTRALIA</span><h2 id="competitionTitle">Western Australia League</h2><p id="competitionSub">Domestic competition · Season 1</p></div><span class="vt-pill" id="statusPill">LIVE WORLD</span></div>
 <div class="vt-summary"><div class="vt-stat"><small>Clubs</small><strong id="clubCount">8</strong></div><div class="vt-stat"><small>Played</small><strong id="playedCount">0</strong></div><div class="vt-stat"><small>World cycle</small><strong id="cycleCount">1 / 21</strong></div></div>
-<div class="vt-tabs" role="group" aria-label="Competition view"><button class="vt-tab" data-view="table" aria-pressed="true">STANDINGS</button><button class="vt-tab" data-view="fixtures" aria-pressed="false">FIXTURES & RESULTS</button><button class="vt-tab" data-view="clubs" aria-pressed="false">CLUBS</button><button class="vt-tab" data-view="pathway" aria-pressed="false">NATIONAL PATHWAY</button></div>
+<div class="vt-tabs" role="group" aria-label="Competition view"><button class="vt-tab" data-view="table" aria-pressed="true">STANDINGS</button><button class="vt-tab" data-view="fixtures" aria-pressed="false">FIXTURES & RESULTS</button><button class="vt-tab" data-view="clubs" aria-pressed="false">CLUBS</button><button class="vt-tab" data-view="players" aria-pressed="false">PLAYERS & STATS</button><button class="vt-tab" data-view="pathway" aria-pressed="false">NATIONAL PATHWAY</button></div>
 <div id="viewContent" aria-live="polite"></div>
 <p class="vt-note">Fictional clubs and athletes. Real countries and regional structures are used only as the world-building framework.</p>
 </section>
@@ -108,20 +109,61 @@ const cities={
 'New Zealand':['Auckland','Wellington','Christchurch','Hamilton','Tauranga','Dunedin','Napier','Rotorua','Nelson','New Plymouth','Invercargill','Palmerston North']
 };
 const suffixes=['Sporting Club','Athletic','United','City','Rovers','Olympic','Wanderers','District'];
+const firstNames=['Noah','Oliver','Jack','Leo','Liam','Lucas','Henry','Mason','Ethan','Hugo','Aria','Isla','Mia','Amelia','Charlotte','Ella','Ava','Zara','Ruby','Sofia','Kai','Finn','Oscar','Max','Theo','Jasper','Riley','Harper','Willow','Evie','Luca','Mila'];
+const lastNames=['Mitchell','Carter','Wilson','Thompson','Walker','Martin','Anderson','Taylor','Robinson','Harris','Campbell','Bennett','Parker','Cooper','Murphy','Collins','Ward','Brooks','Reed','Foster','Morgan','Hayes','Kelly','Price','Bell','Gray','Turner','Bailey','Ross','James'];
+const roles={Football:['Goalkeeper','Defender','Defender','Defender','Defender','Midfielder','Midfielder','Midfielder','Midfielder','Forward','Forward','Forward'],Basketball:['Point Guard','Shooting Guard','Shooting Guard','Small Forward','Small Forward','Power Forward','Power Forward','Centre','Centre','Guard','Forward','Forward'],Handball:['Goalkeeper','Left Wing','Right Wing','Left Back','Centre Back','Right Back','Pivot','Wing','Back','Back','Pivot','Goalkeeper'],Cricket:['Batter','Batter','Batter','Batter','Wicketkeeper','All-rounder','All-rounder','All-rounder','Bowler','Bowler','Bowler','Bowler']};
+const metricLabels={Football:'Goals',Basketball:'Points',Handball:'Goals',Cricket:'Runs'};
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const rand=(seed)=>{let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
 function buildClubs(country,region){
  const places=cities[region]||cities['New Zealand'];
  return places.map((city,i)=>({id:country==='Australia'?'AU-'+regions.indexOf(region)+'-'+i:'NZ-'+i,name:city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:Object.fromEntries(sports.map((sp,j)=>[sp,54+Math.floor(rand(hash(city+sp))()*35)]))}));
 }
+function makeSquad(club,sp){
+ const positions=roles[sp],rng=rand(hash(club.id+sp+'roster'));
+ return Array.from({length:16},(_,i)=>{
+  const id=club.id+'-'+sp+'-P'+(i+1),first=firstNames[Math.floor(rng()*firstNames.length)],last=lastNames[Math.floor(rng()*lastNames.length)];
+  return {id,name:first+' '+last,clubId:club.id,sport:sp,position:positions[i%positions.length],age:18+Math.floor(rng()*17),overall:55+Math.floor(rng()*39),apps:0,goals:0,assists:0,points:0,rebounds:0,runs:0,wickets:0,saves:0,potm:0,ratingTotal:0,ratingCount:0};
+ });
+}
+function ensureSquads(){
+ world.squads=world.squads||{};
+ Object.keys(world.leagues).forEach(key=>world.leagues[key].forEach(club=>{
+  world.squads[club.id]=world.squads[club.id]||{};
+  sports.forEach(sp=>{if(!world.squads[club.id][sp])world.squads[club.id][sp]=makeSquad(club,sp);});
+ }));
+}
+function distribute(total,players,rng){
+ const out=players.map(()=>0);
+ for(let n=0;n<total;n++)out[Math.floor(rng()*players.length)]++;
+ return out;
+}
+function updatePlayerMatch(club,opponent,sp,score,opponentScore,rng){
+ const squad=world.squads[club.id][sp],activeCount=sp==='Basketball'?8:sp==='Cricket'?11:sp==='Handball'?9:11;
+ const active=squad.slice().sort(()=>rng()-.5).slice(0,activeCount);
+ active.forEach(p=>{p.apps++;p.ratingCount++;p.ratingTotal+=Math.max(4.5,Math.min(10,6.1+(club.ratings[sp]-65)/35+(rng()-.5)*2.2));});
+ if(sp==='Football'||sp==='Handball'){
+  const goals=distribute(score,active.filter(p=>p.position!=='Goalkeeper'&&p.position!=='Goalkeeper').length?active.filter(p=>p.position!=='Goalkeeper'):active,rng);
+  const scorers=active.filter(p=>p.position!=='Goalkeeper');
+  scorers.forEach((p,i)=>p.goals+=goals[i]||0);
+  const totalAssists=Math.min(score,Math.floor(score*.72));
+  const assists=distribute(totalAssists,scorers,rng);scorers.forEach((p,i)=>p.assists+=assists[i]);
+  if(sp==='Handball'){const keeper=active.find(p=>p.position==='Goalkeeper');if(keeper)keeper.saves+=Math.max(0,Math.round(opponentScore*(.18+rng()*.22)));}
+ }else if(sp==='Basketball'){
+  const pts=distribute(score,active,rng);active.forEach((p,i)=>{p.points+=pts[i];p.rebounds+=Math.floor(rng()*8);p.assists+=Math.floor(rng()*6);});
+ }else{
+  const runs=distribute(score,active,rng);active.forEach((p,i)=>{p.runs+=runs[i];if(p.position==='Bowler'||p.position==='All-rounder')p.wickets+=rng()<.42?1:0;});
+ }
+ const best=active.slice().sort((a,b)=>b.overall-a.overall)[0];if(best)best.potm++;
+}
 function freshWorld(){
  const leagues={};regions.forEach(r=>leagues['Australia|'+r]=buildClubs('Australia',r));
  leagues['New Zealand|New Zealand']=buildClubs('New Zealand','New Zealand');
  const standings={};Object.keys(leagues).forEach(k=>{standings[k]={};sports.forEach(sp=>{standings[k][sp]=leagues[k].map(c=>({id:c.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0}));});});
- return {version:1,season:1,cycle:1,lastCycleAt:Date.now(),leagues,standings,results:[],history:[],createdAt:Date.now()};
+ const world={version:1,season:1,cycle:1,lastCycleAt:Date.now(),leagues,standings,results:[],history:[],createdAt:Date.now(),squads:{}};Object.values(leagues).flat().forEach(club=>{world.squads[club.id]={};sports.forEach(sp=>world.squads[club.id][sp]=makeSquad(club,sp));});return world;
 }
 function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1)return raw;}catch(e){}return freshWorld();}
-let world=load(),view='table',dirty=false;
+let world=load(),view='table';ensureSquads();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(world));$('lastSaved').textContent='Saved on this device · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){$('lastSaved').textContent='Browser storage unavailable. This prototype cannot save on this device.';}}
 function selectedKey(){return $('country').value+'|'+$('region').value;}
 function league(){return world.leagues[selectedKey()]||[];}
@@ -144,6 +186,7 @@ function simulateRound(){
    else{h=Math.round(1+ratingH/24+r()*3);a=Math.round(1+ratingA/24+r()*3);}
    if(h===a){if(r()>.5)h++;else a++;}
    const rows=world.standings[key][sp],rh=rows.find(x=>x.id===home.id),ra=rows.find(x=>x.id===away.id);
+   updatePlayerMatch(home,away,sp,h,a,r);updatePlayerMatch(away,home,sp,a,h,r);
    [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;row.for+=f;row.against+=o;if(f>o){row.w++;row.pts+=3;}else{row.l++;}});
    world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a});
   });
@@ -172,6 +215,15 @@ function renderFixtures(){
 function renderClubs(){
  $('viewContent').innerHTML='<div class="vt-competition-grid">'+league().map(c=>'<article class="vt-comp"><strong>'+c.name+'</strong><p>'+c.city+' · '+sports.map(s=>s+': '+c.ratings[s]).join(' · ')+'</p></article>').join('')+'</div>';
 }
+function renderPlayers(){
+ const sp=$('sport').value,key=selectedKey(),clubFilter=$('playerClub')?.value||'ALL';
+ const clubs=world.leagues[key],players=clubs.filter(c=>clubFilter==='ALL'||c.id===clubFilter).flatMap(c=>world.squads[c.id][sp].map(p=>({...p,club:c.name})));
+ const metric=sp==='Football'||sp==='Handball'?'goals':sp==='Basketball'?'points':'runs';
+ players.sort((a,b)=>b[metric]-a[metric]||b.apps-a.apps||b.overall-a.overall);
+ const options='<option value="ALL">All clubs</option>'+clubs.map(c=>'<option value="'+c.id+'" '+(clubFilter===c.id?'selected':'')+'>'+c.name+'</option>').join('');
+ $('viewContent').innerHTML='<div class="vt-player-tools"><select class="vt-select" id="playerClub" aria-label="Filter players by club">'+options+'</select></div><div class="vt-summary"><div class="vt-stat"><small>Players in view</small><strong>'+players.length+'</strong></div><div class="vt-stat"><small>Top '+metricLabels[sp]+'</small><strong>'+(players[0]?.[metric]||0)+'</strong></div><div class="vt-stat"><small>Sport</small><strong>'+sp+'</strong></div></div><div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>#</th><th>PLAYER</th><th>CLUB / ROLE</th><th class="num">APP</th><th class="num">'+metricLabels[sp].toUpperCase()+'</th><th class="num">'+(sp==='Basketball'?'REB':sp==='Cricket'?'WKT':'AST')+'</th><th class="num">AVG RTG</th><th class="num">POTM</th></tr></thead><tbody>'+players.map((p,i)=>'<tr><td class="vt-rank">'+(i+1)+'</td><td class="vt-player-name">'+p.name+'<div class="vt-player-club">Age '+p.age+' · OVR '+p.overall+'</div></td><td>'+p.club+'<div class="vt-player-club">'+p.position+'</div></td><td class="num">'+p.apps+'</td><td class="num"><strong>'+p[metric]+'</strong></td><td class="num">'+(sp==='Basketball'?p.rebounds:sp==='Cricket'?p.wickets:p.assists)+'</td><td class="num vt-rating">'+(p.ratingCount?(p.ratingTotal/p.ratingCount).toFixed(1):'—')+'</td><td class="num">'+p.potm+'</td></tr>').join('')+'</tbody></table></div><p class="vt-note">Player statistics are tracked independently for each sport. Appearances, goals/points/runs, assists or wickets, average match rating and player-of-the-match awards update after each simulated fixture.</p>';
+ $('playerClub').addEventListener('change',renderPlayers);
+}
 function renderPathway(){
  const country=$('country').value;
  if(country==='Australia'){
@@ -191,7 +243,7 @@ function render(){
  $('cyclePill').textContent='Season '+world.season+' · Cycle '+world.cycle;
  $('statusPill').textContent='WORLD RUNNING';
  document.querySelectorAll('.vt-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
- ({table:renderTable,fixtures:renderFixtures,clubs:renderClubs,pathway:renderPathway}[view])();
+ ({table:renderTable,fixtures:renderFixtures,clubs:renderClubs,players:renderPlayers,pathway:renderPathway}[view])();
 }
 function advance(){simulateRound();render();}
 $('country').addEventListener('change',()=>{updateRegions();view='table';render();});
