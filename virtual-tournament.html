@@ -55,6 +55,7 @@ body{background:radial-gradient(circle at 85% 0%,#173657 0,transparent 34%),var(
 .vt-comp{background:#0a1b2e;border:1px solid #203a55;border-radius:12px;padding:14px}
 .vt-comp strong{display:block}.vt-comp p{font-size:.8rem;color:var(--vt-muted);margin:5px 0 0}
 .vt-empty{padding:22px;text-align:center;color:var(--vt-muted)}
+.vt-matchpage{display:grid;gap:16px}.vt-matchhero{background:linear-gradient(135deg,#173b59,#0a1b2e);border:1px solid var(--vt-line);border-radius:15px;padding:22px;text-align:center}.vt-matchteams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}.vt-matchteam{font-size:clamp(1rem,3vw,1.45rem);font-weight:950}.vt-matchscore{font-size:clamp(1.4rem,4vw,2rem);font-weight:950;color:var(--vt-accent);white-space:nowrap}.vt-matchresult{font-weight:850;margin-top:8px}.vt-innings{background:#0a1b2e;border:1px solid var(--vt-line);border-radius:13px;padding:16px}.vt-innings h3{margin:0 0 12px;font-size:1.1rem}.vt-innings h4{margin:18px 0 9px}.vt-matchactions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.vt-matchlink{margin-top:10px}
 .vt-player-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}.vt-player-tools select{max-width:260px}.vt-player-name{font-weight:850}.vt-player-club{color:var(--vt-muted);font-size:.75rem}.vt-rating{font-weight:900;color:var(--vt-accent)}
 .vt-footer{padding:20px 0 34px;border-top:1px solid var(--vt-line);color:var(--vt-muted);font-size:.78rem}
 @media(max-width:760px){.vt-layout{grid-template-columns:1fr}.vt-sidebar{position:static}.vt-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.vt-panel{padding:16px}}
@@ -218,7 +219,7 @@ function addNationalCompetition(w){
  });
 }
 function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);return raw;}}catch(e){}return freshWorld();}
-let world=load(),view='table';ensureSquads();
+let world=load(),view='table',selectedMatch=null;ensureSquads();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(world));$('lastSaved').textContent='Saved on this device · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){$('lastSaved').textContent='Browser storage unavailable. This prototype cannot save on this device.';}}
 function selectedKey(){return $('country').value+'|'+$('region').value;}
 function league(){return world.leagues[selectedKey()]||[];}
@@ -351,10 +352,18 @@ function renderFixtures(){
  $('viewContent').innerHTML=results.length?'<div class="vt-fixtures">'+results.map((x,i)=>{
   if(sp==='Cricket'&&x.scorecard){
    const first=x.scorecard.first,second=x.scorecard.second;
-   return '<details class="vt-comp"><summary class="vt-fixture"><span class="home">'+x.home+'<small>'+first.total+'/'+first.wickets+' ('+first.overs+' ov)</small></span><span class="vt-score">'+cricketResultText(x)+'<small>Cycle '+x.cycle+'</small></span><span class="away">'+x.away+'<small>'+second.total+'/'+second.wickets+' ('+second.overs+' ov)</small></span></summary>'+cricketCardHTML(first,x.home)+'<div style="height:18px"></div>'+cricketCardHTML(second,x.away)+'</details>';
+   return '<article class="vt-comp"><div class="vt-fixture"><span class="home">'+x.home+'<small>'+first.total+'/'+first.wickets+' ('+first.overs+' ov)</small></span><span class="vt-score">'+cricketResultText(x)+'<small>Cycle '+x.cycle+' · Season '+x.season+'</small></span><span class="away">'+x.away+'<small>'+second.total+'/'+second.wickets+' ('+second.overs+' ov)</small></span></div><button class="vt-button secondary full vt-matchlink" data-match-index="'+i+'">VIEW FULL MATCH →</button></article>';
   }
-  return '<details class="vt-comp"><summary class="vt-fixture"><span class="home">'+x.home+'<small>HOME</small></span><span class="vt-score">'+x.h+' – '+x.a+'<small>Cycle '+x.cycle+'</small></span><span class="away">'+x.away+'<small>AWAY</small></span></summary></details>';
+  return '<article class="vt-comp"><div class="vt-fixture"><span class="home">'+x.home+'<small>HOME</small></span><span class="vt-score">'+x.h+' – '+x.a+'<small>Cycle '+x.cycle+'</small></span><span class="away">'+x.away+'<small>AWAY</small></span></div></article>';
  }).join('')+'</div>':'<div class="vt-empty">No results yet for this sport. Results appear as the world advances through its cycles.</div>';
+ $('viewContent').querySelectorAll('[data-match-index]').forEach(button=>button.addEventListener('click',()=>{selectedMatch=results[Number(button.dataset.matchIndex)];view='match';render();}));
+}
+function renderMatchPage(){
+ const x=selectedMatch;if(!x?.scorecard){view='fixtures';render();return;}
+ const first=x.scorecard.first,second=x.scorecard.second;
+ $('viewContent').innerHTML='<div class="vt-matchpage"><div class="vt-matchactions"><button class="vt-button secondary" id="backToFixtures">← BACK TO RESULTS</button><span class="vt-pill">'+x.country+' · '+x.region+' · Season '+x.season+' · Cycle '+x.cycle+'</span></div><header class="vt-matchhero"><div class="vt-tag">T20 CRICKET · FULL MATCH</div><div class="vt-matchteams"><div class="vt-matchteam">'+x.home+'<div class="vt-muted" style="font-size:.78rem;font-weight:600">HOME</div></div><div class="vt-matchscore">'+x.h+' – '+x.a+'</div><div class="vt-matchteam">'+x.away+'<div class="vt-muted" style="font-size:.78rem;font-weight:600">AWAY</div></div></div><div class="vt-matchresult">'+cricketResultText(x)+'</div></header><section class="vt-innings"><h3>1st Innings · '+x.home+'</h3>'+cricketCardHTML(first,x.home)+'</section><section class="vt-innings"><h3>2nd Innings · '+x.away+'</h3>'+cricketCardHTML(second,x.away)+'</section><div class="vt-matchactions"><button class="vt-button secondary" id="backToFixturesBottom">← BACK TO RESULTS</button><span class="vt-note">Official match scorecard · ACSAD Virtual Tournament</span></div></div>';
+ $('backToFixtures').addEventListener('click',()=>{view='fixtures';render();});
+ $('backToFixturesBottom').addEventListener('click',()=>{view='fixtures';render();});
 }
 function renderClubs(){
  $('viewContent').innerHTML='<div class="vt-competition-grid">'+league().map(c=>'<article class="vt-comp"><strong>'+c.name+'</strong><p>'+c.city+' · '+sports.map(s=>s+': '+c.ratings[s]).join(' · ')+'</p></article>').join('')+'</div>';
@@ -387,7 +396,7 @@ function render(){
  $('cyclePill').textContent='Season '+world.season+' · Cycle '+world.cycle;
  $('statusPill').textContent='WORLD RUNNING';
  document.querySelectorAll('.vt-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
- ({table:renderTable,fixtures:renderFixtures,clubs:renderClubs,players:renderPlayers,pathway:renderPathway}[view])();
+ if(view==='match')renderMatchPage();else ({table:renderTable,fixtures:renderFixtures,clubs:renderClubs,players:renderPlayers,pathway:renderPathway}[view])();
 }
 function advance(){simulateRound();render();}
 $('country').addEventListener('change',()=>{updateRegions();view='table';render();});
