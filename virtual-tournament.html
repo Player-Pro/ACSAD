@@ -170,25 +170,52 @@ function freshWorld(){
 }
 function addNationalCompetition(w){
  const key='Australia|National Championship';
- if(w.leagues[key])return;
- const national=[],nationalRows=Object.fromEntries(sports.map(sp=>[sp,[]]));
- regions.forEach(region=>{
-  const regionalKey='Australia|'+region,clubs=w.leagues[regionalKey]||[];
-  const ranked=clubs.slice().sort((a,b)=>sports.reduce((n,sp)=>n+b.ratings[sp],0)-sports.reduce((n,sp)=>n+a.ratings[sp],0));
-  const promoted=ranked.slice(0,2);
-  promoted.forEach(club=>{
-   national.push(club);
+ if(!w.leagues[key]){
+  const national=[],nationalRows=Object.fromEntries(sports.map(sp=>[sp,[]]));
+  regions.forEach(region=>{
+   const regionalKey='Australia|'+region,clubs=w.leagues[regionalKey]||[];
+   const ranked=clubs.slice().sort((a,b)=>sports.reduce((n,sp)=>n+b.ratings[sp],0)-sports.reduce((n,sp)=>n+a.ratings[sp],0));
+   const promoted=ranked.slice(0,2);
+   promoted.forEach(club=>{
+    national.push(club);
+    sports.forEach(sp=>{
+     const rows=w.standings[regionalKey]?.[sp]||[];
+     const row=rows.find(x=>x.id===club.id);
+     if(row)nationalRows[sp].push(row);
+    });
+   });
+   w.leagues[regionalKey]=clubs.filter(c=>!promoted.some(p=>p.id===c.id));
+   sports.forEach(sp=>{w.standings[regionalKey][sp]=(w.standings[regionalKey][sp]||[]).filter(x=>!promoted.some(p=>p.id===x.id));});
+  });
+  w.leagues[key]=national;
+  w.standings[key]=Object.fromEntries(sports.map(sp=>[sp,nationalRows[sp]]));
+ }
+ // Refill each regional league to eight clubs after the two national transfers.
+ const extraCities={
+  'Western Australia':['Rockingham','Karratha'],
+  'New South Wales + ACT':['Central Coast','Orange'],
+  'Victoria':['Frankston','Melton'],
+  'Queensland':['Bundaberg','Hervey Bay'],
+  'South Australia':['Mount Barker','Goolwa'],
+  'Tasmania':['Kingston','George Town'],
+  'Northern Territory':['Humpty Doo','Yulara']
+ };
+ regions.forEach((region,ri)=>{
+  const regionalKey='Australia|'+region;
+  w.leagues[regionalKey]=w.leagues[regionalKey]||[];
+  w.standings[regionalKey]=w.standings[regionalKey]||{};
+  const places=extraCities[region]||[];
+  places.forEach((city,i)=>{
+   const id='AU-NEW-'+ri+'-'+i;
+   if(w.leagues[regionalKey].some(c=>c.id===id)||w.leagues[regionalKey].length>=8)return;
+   const club={id,name:city+' '+(i===0?'Athletic':'United'),city,ratings:Object.fromEntries(sports.map(sp=>[sp,54+Math.floor(rand(hash(id+sp))()*35)]))};
+   w.leagues[regionalKey].push(club);
    sports.forEach(sp=>{
-    const rows=w.standings[regionalKey]?.[sp]||[];
-    const row=rows.find(x=>x.id===club.id);
-    if(row)nationalRows[sp].push(row);
+    w.standings[regionalKey][sp]=w.standings[regionalKey][sp]||[];
+    w.standings[regionalKey][sp].push({id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0});
    });
   });
-  w.leagues[regionalKey]=clubs.filter(c=>!promoted.some(p=>p.id===c.id));
-  sports.forEach(sp=>{w.standings[regionalKey][sp]=(w.standings[regionalKey][sp]||[]).filter(x=>!promoted.some(p=>p.id===x.id));});
  });
- w.leagues[key]=national;
- w.standings[key]=Object.fromEntries(sports.map(sp=>[sp,nationalRows[sp]]));
 }
 function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);return raw;}}catch(e){}return freshWorld();}
 let world=load(),view='table';ensureSquads();
