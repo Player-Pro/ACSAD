@@ -237,7 +237,10 @@ function simulateT20Innings(battingClub,bowlingClub,rng,target=null){
  const bowlers=selectedBowlers.map(p=>({id:p.id,name:p.name,balls:0,maidens:0,runs:0,wickets:0}));
  let total=0,wickets=0,legal=0,extras=0,overRuns=0,nextBatter=2,striker=0,nonStriker=1;
  const skill=(battingClub.ratings.Cricket-bowlingClub.ratings.Cricket)*.001;
- while(legal<120&&wickets<10&&total<240&&striker!==null&&(target===null||total<target)){
+ // Each innings gets a pitch profile: batting-friendly surfaces create more
+ // boundaries and fewer wickets, while tougher surfaces reward good bowling.
+ const pitchFactor=.78+rng()*.47;
+ while(legal<120&&wickets<10&&total<300&&striker!==null&&(target===null||total<target)){
   const over=Math.floor(legal/6),bowler=bowlers[over%5],batter=batters[striker];
   if(batter.dismissal==='did not bat')batter.dismissal='not out';
   let batterRuns=0,extraRuns=0,legalBall=true,isWicket=false;
@@ -247,7 +250,7 @@ function simulateT20Innings(battingClub,bowlingClub,rng,target=null){
    legalBall=false;
   }else{
    batter.balls++;
-   const x=rng(),wicketChance=Math.max(.018,Math.min(.035,.025-skill*.25));
+   const x=rng(),wicketChance=Math.max(.012,Math.min(.075,.032+(1-pitchFactor)*.075-skill*.45));
    if(x<wicketChance){
     isWicket=true;batter.out=true;batter.dismissal='b '+bowler.name;
     bowler.wickets++;wickets++;
@@ -255,12 +258,12 @@ function simulateT20Innings(battingClub,bowlingClub,rng,target=null){
     // T20 scoring accelerates in the final five overs. Better batting
     // ratings also create a modest increase in boundary frequency.
     const lateOvers=over>=15,battingEdge=Math.max(-.02,Math.min(.04,(battingClub.ratings.Cricket-65)*.001));
-    const dotChance=(lateOvers?.30:.38)-battingEdge*.5;
+    const dotChance=(lateOvers?.30:.38)-battingEdge*.5+(1-pitchFactor)*.08;
     const oneChance=lateOvers?.32:.36;
     const twoChance=.10;
     const threeChance=.01;
-    const fourChance=(lateOvers?.18:.12)+battingEdge*.3;
-    const sixChance=(lateOvers?.09:.03)+battingEdge*.2;
+    const fourChance=(lateOvers?.18:.12)+battingEdge*.3+(pitchFactor-1)*.12;
+    const sixChance=(lateOvers?.09:.03)+battingEdge*.2+(pitchFactor-1)*.08;
     const y=(x-wicketChance)/(1-wicketChance);
     if(y<dotChance)batterRuns=0;
     else if(y<dotChance+oneChance)batterRuns=1;
