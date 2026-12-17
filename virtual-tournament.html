@@ -178,7 +178,7 @@ function matchPairings(clubs,round){
  const fixed=list[0],rot=list.slice(1);rot.unshift(rot.pop());list.splice(0,list.length,fixed,...rot);return pairs;
 }
 function simulateT20Innings(battingClub,bowlingClub,rng){
- const batters=world.squads[battingClub.id].Cricket.slice(0,11).map(p=>({id:p.id,name:p.name,runs:0,balls:0,fours:0,sixes:0,out:false,dismissal:'not out'}));
+ const batters=world.squads[battingClub.id].Cricket.slice(0,11).map(p=>({id:p.id,name:p.name,runs:0,balls:0,fours:0,sixes:0,out:false,dismissal:'did not bat'}));
  const bowlers=world.squads[bowlingClub.id].Cricket.filter(p=>p.position==='Bowler'||p.position==='All-rounder').slice(0,5).map(p=>({id:p.id,name:p.name,balls:0,maidens:0,runs:0,wickets:0}));
  while(bowlers.length<5){const p=world.squads[bowlingClub.id].Cricket[bowlers.length];bowlers.push({id:p.id,name:p.name,balls:0,maidens:0,runs:0,wickets:0});}
  let total=0,wickets=0,legal=0,extras=0,overRuns=0,batIndex=0;
@@ -186,6 +186,8 @@ function simulateT20Innings(battingClub,bowlingClub,rng){
  while(legal<120&&wickets<10&&total<240){
   const over=Math.floor(legal/6),bowler=bowlers[over%5],batter=active();
   if(!batter)break;
+   // Only batters who actually come to the crease should be marked not out.
+   if(batter.dismissal==='did not bat')batter.dismissal='not out';
   const skill=(battingClub.ratings.Cricket-bowlingClub.ratings.Cricket)*.001;
   // T20 scoring distribution: enough boundaries and rotation for competitive
   // innings, while wickets remain possible without routinely ending innings early.
