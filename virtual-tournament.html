@@ -273,9 +273,22 @@ function renderTable(){
  const rows=tableFor(selectedKey(),$('sport').value),sp=$('sport').value;
  $('viewContent').innerHTML='<div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>#</th><th>CLUB</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">FOR</th><th class="num">AGAINST</th><th class="num">PTS</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="vt-rank">'+(i+1)+'</td><td class="vt-club">'+r.club.name+'</td><td class="num">'+r.p+'</td><td class="num">'+r.w+'</td><td class="num">'+r.l+'</td><td class="num">'+r.for+'</td><td class="num">'+r.against+'</td><td class="num"><strong>'+r.pts+'</strong></td></tr>').join('')+'</tbody></table></div><p class="vt-note">Standings are separate for each sport. A win earns 3 points and a draw earns 1 point.</p>';
 }
+function cricketResultText(x){
+ const first=x.scorecard?.first,second=x.scorecard?.second;
+ if(!first||!second)return x.h+' – '+x.a;
+ if(x.h===x.a)return 'Match tied';
+ if(x.h>x.a)return x.home+' won by '+(x.h-x.a)+' runs';
+ return x.away+' won by '+(10-second.wickets)+' wickets';
+}
 function renderFixtures(){
  const key=selectedKey(),sp=$('sport').value,results=world.results.filter(x=>x.country+'|'+x.region===key&&x.sport===sp).slice(0,20);
- $('viewContent').innerHTML=results.length?'<div class="vt-fixtures">'+results.map((x,i)=>'<details class="vt-comp"><summary class="vt-fixture"><span class="home">'+x.home+'<small>HOME</small></span><span class="vt-score">'+x.h+' – '+x.a+'<small>Cycle '+x.cycle+'</small></span><span class="away">'+x.away+'<small>AWAY</small></span></summary>'+(sp==='Cricket'&&x.scorecard?cricketCardHTML(x.scorecard.first,x.home)+'<div style="height:18px"></div>'+cricketCardHTML(x.scorecard.second,x.away):'')+'</details>').join('')+'</div>':'<div class="vt-empty">No results yet for this sport. Results appear as the world advances through its cycles.</div>';
+ $('viewContent').innerHTML=results.length?'<div class="vt-fixtures">'+results.map((x,i)=>{
+  if(sp==='Cricket'&&x.scorecard){
+   const first=x.scorecard.first,second=x.scorecard.second;
+   return '<details class="vt-comp"><summary class="vt-fixture"><span class="home">'+x.home+'<small>'+first.total+'/'+first.wickets+' ('+first.overs+' ov)</small></span><span class="vt-score">'+cricketResultText(x)+'<small>Cycle '+x.cycle+'</small></span><span class="away">'+x.away+'<small>'+second.total+'/'+second.wickets+' ('+second.overs+' ov)</small></span></summary>'+cricketCardHTML(first,x.home)+'<div style="height:18px"></div>'+cricketCardHTML(second,x.away)+'</details>';
+  }
+  return '<details class="vt-comp"><summary class="vt-fixture"><span class="home">'+x.home+'<small>HOME</small></span><span class="vt-score">'+x.h+' – '+x.a+'<small>Cycle '+x.cycle+'</small></span><span class="away">'+x.away+'<small>AWAY</small></span></summary></details>';
+ }).join('')+'</div>':'<div class="vt-empty">No results yet for this sport. Results appear as the world advances through its cycles.</div>';
 }
 function renderClubs(){
  $('viewContent').innerHTML='<div class="vt-competition-grid">'+league().map(c=>'<article class="vt-comp"><strong>'+c.name+'</strong><p>'+c.city+' · '+sports.map(s=>s+': '+c.ratings[s]).join(' · ')+'</p></article>').join('')+'</div>';
