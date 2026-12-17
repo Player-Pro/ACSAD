@@ -187,20 +187,28 @@ function simulateT20Innings(battingClub,bowlingClub,rng){
   const over=Math.floor(legal/6),bowler=bowlers[over%5],batter=active();
   if(!batter)break;
   const skill=(battingClub.ratings.Cricket-bowlingClub.ratings.Cricket)*.001;
-  const x=rng(), wicketChance=Math.max(.018,Math.min(.065,.035-skill*.35));
+  // T20 scoring distribution: enough boundaries and rotation for competitive
+  // innings, while wickets remain possible without routinely ending innings early.
+  const x=rng(), wicketChance=Math.max(.018,Math.min(.035,.025-skill*.25));
   let runs=0,legalBall=true,isWicket=false;
   if(x<wicketChance){isWicket=true;batter.balls++;batter.out=true;batter.dismissal='b '+bowler.name;bowler.wickets++;wickets++;}
-  else if(x<wicketChance+.355){runs=0;batter.balls++;}
-  else if(x<wicketChance+.355+.34){runs=1;batter.balls++;}
-  else if(x<wicketChance+.355+.34+.105){runs=2;batter.balls++;}
-  else if(x<wicketChance+.355+.34+.105+.012){runs=3;batter.balls++;}
-  else if(x<wicketChance+.355+.34+.105+.012+.13){runs=4;batter.balls++;batter.fours++;}
+  else if(x<wicketChance+.30){runs=0;batter.balls++;}
+  else if(x<wicketChance+.30+.36){runs=1;batter.balls++;}
+  else if(x<wicketChance+.30+.36+.12){runs=2;batter.balls++;}
+  else if(x<wicketChance+.30+.36+.12+.01){runs=3;batter.balls++;}
+  else if(x<wicketChance+.30+.36+.12+.01+.15){runs=4;batter.balls++;batter.fours++;}
   else {runs=6;batter.balls++;batter.sixes++;}
-  if(rng()<.018){runs++;extras++;legalBall=false;}
+  if(rng()<.018&&!isWicket){runs++;extras++;legalBall=false;}
   if(legalBall){legal++;bowler.balls++;}
   batter.runs+=runs;total+=runs;bowler.runs+=runs;overRuns+=runs;
-  if(legalBall&&legal%6===0){if(overRuns===0)bowler.maidens++;overRuns=0;}
-  if(!isWicket&&runs%2===1){const current=batIndex;batIndex=Math.min(batters.length-1,batIndex+1);if(current!==batIndex&&batters[batIndex].out)active();}
+  if(legalBall&&legal%6===0){
+   if(overRuns===0)bowler.maidens++;
+   overRuns=0;
+   // Strike changes at the end of every completed over.
+   batIndex=Math.min(batters.length-1,batIndex+1);
+   active();
+  }
+  if(!isWicket&&legalBall&&runs%2===1){batIndex=Math.min(batters.length-1,batIndex+1);active();}
  }
  if(legal%6!==0&&overRuns===0)overRuns=0;
  const balls=batters.reduce((n,p)=>n+p.balls,0);
