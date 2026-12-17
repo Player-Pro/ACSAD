@@ -255,12 +255,12 @@ function simulateT20Innings(battingClub,bowlingClub,rng,target=null){
     // T20 scoring accelerates in the final five overs. Better batting
     // ratings also create a modest increase in boundary frequency.
     const lateOvers=over>=15,battingEdge=Math.max(-.02,Math.min(.04,(battingClub.ratings.Cricket-65)*.001));
-    const dotChance=(lateOvers?.26:.34)-battingEdge*.5;
-    const oneChance=lateOvers?.31:.36;
+    const dotChance=(lateOvers?.30:.38)-battingEdge*.5;
+    const oneChance=lateOvers?.32:.36;
     const twoChance=.10;
     const threeChance=.01;
-    const fourChance=(lateOvers?.20:.14)+battingEdge*.3;
-    const sixChance=(lateOvers?.12:.05)+battingEdge*.2;
+    const fourChance=(lateOvers?.18:.12)+battingEdge*.3;
+    const sixChance=(lateOvers?.09:.03)+battingEdge*.2;
     const y=(x-wicketChance)/(1-wicketChance);
     if(y<dotChance)batterRuns=0;
     else if(y<dotChance+oneChance)batterRuns=1;
