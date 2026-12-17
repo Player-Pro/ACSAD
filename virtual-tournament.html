@@ -184,11 +184,18 @@ function simulateRound(){
    if(sp==='Cricket'){h=Math.max(70,Math.round(105+ratingH*2.8+(r()-.5)*65));a=Math.max(70,Math.round(105+ratingA*2.8+(r()-.5)*65));}
    else if(sp==='Basketball'){h=Math.round(65+ratingH*.65+(r()-.5)*30);a=Math.round(65+ratingA*.65+(r()-.5)*30);}
    else if(sp==='Handball'){h=Math.round(17+ratingH*.22+(r()-.5)*12);a=Math.round(17+ratingA*.22+(r()-.5)*12);}
-   else{h=Math.round(1+ratingH/24+r()*3);a=Math.round(1+ratingA/24+r()*3);}
-   if(h===a){if(r()>.5)h++;else a++;}
+   else{
+    // Football uses a Poisson goal model rather than the old rating/24 formula,
+    // which produced implausibly high scores. Ratings affect expected goals,
+    // with a modest home advantage and a hard ceiling on the scoring rate.
+    const poisson=lambda=>{const limit=Math.exp(-lambda);let product=1,count=0;do{count++;product*=r();}while(product>limit&&count<12);return count-1;};
+    const homeXg=Math.max(.35,Math.min(2.65,1.35+(ratingH-ratingA)*.018+.14));
+    const awayXg=Math.max(.35,Math.min(2.65,1.35+(ratingA-ratingH)*.018));
+    h=poisson(homeXg);a=poisson(awayXg);
+   }
    const rows=world.standings[key][sp],rh=rows.find(x=>x.id===home.id),ra=rows.find(x=>x.id===away.id);
    updatePlayerMatch(home,away,sp,h,a,r);updatePlayerMatch(away,home,sp,a,h,r);
-   [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;row.for+=f;row.against+=o;if(f>o){row.w++;row.pts+=3;}else{row.l++;}});
+   [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;row.for+=f;row.against+=o;if(f>o){row.w++;row.pts+=3;}else if(f===o){row.d++;row.pts+=1;}else{row.l++;}});
    world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a});
   });
  });
@@ -207,7 +214,7 @@ function updateRegions(){
 }
 function renderTable(){
  const rows=tableFor(selectedKey(),$('sport').value),sp=$('sport').value;
- $('viewContent').innerHTML='<div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>#</th><th>CLUB</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">FOR</th><th class="num">AGAINST</th><th class="num">PTS</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="vt-rank">'+(i+1)+'</td><td class="vt-club">'+r.club.name+'</td><td class="num">'+r.p+'</td><td class="num">'+r.w+'</td><td class="num">'+r.l+'</td><td class="num">'+r.for+'</td><td class="num">'+r.against+'</td><td class="num"><strong>'+r.pts+'</strong></td></tr>').join('')+'</tbody></table></div><p class="vt-note">Standings are separate for each sport. A win earns 3 points; draws are not currently generated in this prototype.</p>';
+ $('viewContent').innerHTML='<div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>#</th><th>CLUB</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">FOR</th><th class="num">AGAINST</th><th class="num">PTS</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="vt-rank">'+(i+1)+'</td><td class="vt-club">'+r.club.name+'</td><td class="num">'+r.p+'</td><td class="num">'+r.w+'</td><td class="num">'+r.l+'</td><td class="num">'+r.for+'</td><td class="num">'+r.against+'</td><td class="num"><strong>'+r.pts+'</strong></td></tr>').join('')+'</tbody></table></div><p class="vt-note">Standings are separate for each sport. A win earns 3 points and a draw earns 1 point.</p>';
 }
 function renderFixtures(){
  const key=selectedKey(),sp=$('sport').value,results=world.results.filter(x=>x.country+'|'+x.region===key&&x.sport===sp).slice(0,20);
