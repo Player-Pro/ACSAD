@@ -164,9 +164,33 @@ function freshWorld(){
  const leagues={};regions.forEach(r=>leagues['Australia|'+r]=buildClubs('Australia',r));
  leagues['New Zealand|New Zealand']=buildClubs('New Zealand','New Zealand');
  const standings={};Object.keys(leagues).forEach(k=>{standings[k]={};sports.forEach(sp=>{standings[k][sp]=leagues[k].map(c=>({id:c.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0}));});});
- const world={version:1,season:1,cycle:1,lastCycleAt:Date.now(),leagues,standings,results:[],history:[],createdAt:Date.now(),squads:{}};Object.values(leagues).flat().forEach(club=>{world.squads[club.id]={};sports.forEach(sp=>world.squads[club.id][sp]=makeSquad(club,sp));});return world;
+ const world={version:1,season:1,cycle:1,lastCycleAt:Date.now(),leagues,standings,results:[],history:[],createdAt:Date.now(),squads:{}};
+ Object.values(leagues).flat().forEach(club=>{world.squads[club.id]={};sports.forEach(sp=>world.squads[club.id][sp]=makeSquad(club,sp));});
+ addNationalCompetition(world);return world;
 }
-function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1)return raw;}catch(e){}return freshWorld();}
+function addNationalCompetition(w){
+ const key='Australia|National Championship';
+ if(w.leagues[key])return;
+ const national=[],nationalRows=Object.fromEntries(sports.map(sp=>[sp,[]]));
+ regions.forEach(region=>{
+  const regionalKey='Australia|'+region,clubs=w.leagues[regionalKey]||[];
+  const ranked=clubs.slice().sort((a,b)=>sports.reduce((n,sp)=>n+b.ratings[sp],0)-sports.reduce((n,sp)=>n+a.ratings[sp],0));
+  const promoted=ranked.slice(0,2);
+  promoted.forEach(club=>{
+   national.push(club);
+   sports.forEach(sp=>{
+    const rows=w.standings[regionalKey]?.[sp]||[];
+    const row=rows.find(x=>x.id===club.id);
+    if(row)nationalRows[sp].push(row);
+   });
+  });
+  w.leagues[regionalKey]=clubs.filter(c=>!promoted.some(p=>p.id===c.id));
+  sports.forEach(sp=>{w.standings[regionalKey][sp]=(w.standings[regionalKey][sp]||[]).filter(x=>!promoted.some(p=>p.id===x.id));});
+ });
+ w.leagues[key]=national;
+ w.standings[key]=Object.fromEntries(sports.map(sp=>[sp,nationalRows[sp]]));
+}
+function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);return raw;}}catch(e){}return freshWorld();}
 let world=load(),view='table';ensureSquads();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(world));$('lastSaved').textContent='Saved on this device · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){$('lastSaved').textContent='Browser storage unavailable. This prototype cannot save on this device.';}}
 function selectedKey(){return $('country').value+'|'+$('region').value;}
@@ -266,8 +290,8 @@ function catchUp(){
  if(elapsed>0){const steps=Math.min(elapsed,63);for(let i=0;i<steps;i++)simulateRound();world.lastCycleAt=now;save();}
 }
 function updateRegions(){
- const country=$('country').value,sel=$('region');sel.innerHTML=(country==='Australia'?regions:['New Zealand']).map(r=>'<option value="'+r+'">'+r+'</option>').join('');
- $('regionLabel').textContent=country==='Australia'?'State / territory':'National league';
+ const country=$('country').value,sel=$('region');const choices=country==='Australia'?[...regions,'National Championship']:['New Zealand'];sel.innerHTML=choices.map(r=>'<option value="'+r+'">'+(r==='National Championship'?'Australian National Championship':r)+'</option>').join('');
+ $('regionLabel').textContent=country==='Australia'?'Competition':'National league';
 }
 function renderTable(){
  const rows=tableFor(selectedKey(),$('sport').value),sp=$('sport').value;
@@ -305,7 +329,7 @@ function renderPlayers(){
 function renderPathway(){
  const country=$('country').value;
  if(country==='Australia'){
- $('viewContent').innerHTML='<div class="vt-competition-grid">'+regions.map(r=>{const t=tableFor('Australia|'+r,$('sport').value);return '<article class="vt-comp"><strong>'+r+'</strong><p>Top two qualify automatically for the Australian National Championship. Third place enters the national qualification league.</p><p><b>Current leader:</b> '+(t[0]?.club.name||'—')+'</p></article>';}).join('')+'</div><p class="vt-note">National qualification format: 14 automatic qualifiers (top two from each of seven competitions). The seven third-placed clubs enter a single round-robin qualification league; its top two complete the 16-club national championship field.</p>';
+ const national=world.leagues['Australia|National Championship']||[];const nationalRows=tableFor('Australia|National Championship',$('sport').value);$('viewContent').innerHTML='<div class="vt-comp"><strong>Australian National Championship · 14 clubs</strong><p>Temporary closed-franchise testing setup. Fourteen clubs have been transferred from the regional leagues, two from each region. They now compete only in the national competition; regional leagues continue with the remaining clubs.</p><p><b>National clubs:</b> '+national.length+' · <b>Current leader:</b> '+(nationalRows[0]?.club.name||'—')+'</p></div><div class="vt-competition-grid" style="margin-top:10px">'+regions.map(r=>{const t=tableFor('Australia|'+r,$('sport').value);return '<article class="vt-comp"><strong>'+r+'</strong><p>'+t.length+' clubs remain in this regional league.</p><p><b>Current leader:</b> '+(t[0]?.club.name||'—')+'</p></article>';}).join('')+'</div><p class="vt-note">This is a temporary test structure: no promotion, relegation or seasonal replacement is active yet. The 14 national clubs are not duplicated in regional leagues.</p>';
  }else{
  $('viewContent').innerHTML='<div class="vt-comp"><strong>New Zealand National Competition</strong><p>A single national competition with generated clubs. There is no state-level qualification stage in the launch structure.</p></div>';
  }
@@ -313,8 +337,8 @@ function renderPathway(){
 function render(){
  const country=$('country').value,region=$('region').value,sp=$('sport').value,key=selectedKey();
  $('competitionTag').textContent=country.toUpperCase()+' · '+region.toUpperCase();
- $('competitionTitle').textContent=country==='Australia'?region+' League':'New Zealand National League';
- $('competitionSub').textContent=sp+' · Season '+world.season+' · Domestic competition';
+ $('competitionTitle').textContent=country==='Australia'?(region==='National Championship'?'Australian National Championship':region+' Regional League'):'New Zealand National League';
+ $('competitionSub').textContent=sp+' · Season '+world.season+' · '+(region==='National Championship'?'National competition':'Domestic competition');
  $('clubCount').textContent=league().length;
  $('playedCount').textContent=world.standings[key][sp].reduce((n,r)=>n+r.p,0);
  $('cycleCount').textContent=world.cycle+' / 21';
