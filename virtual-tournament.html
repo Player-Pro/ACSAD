@@ -141,12 +141,52 @@ const lastNames=['Mitchell','Carter','Wilson','Thompson','Walker','Martin','Ande
 const roles={Football:['Goalkeeper','Defender','Defender','Defender','Defender','Midfielder','Midfielder','Midfielder','Midfielder','Forward','Forward','Forward'],Basketball:['Point Guard','Shooting Guard','Shooting Guard','Small Forward','Small Forward','Power Forward','Power Forward','Centre','Centre','Guard','Forward','Forward'],Handball:['Goalkeeper','Left Wing','Right Wing','Left Back','Centre Back','Right Back','Pivot','Wing','Back','Back','Pivot','Goalkeeper'],Cricket:['Batter','Batter','Batter','Batter','Wicketkeeper','All-rounder','All-rounder','All-rounder','Bowler','Bowler','Bowler','Bowler']};
 const metricLabels={Football:'Goals',Basketball:'Points',Handball:'Goals',Cricket:'Runs'};
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+// Country-level sporting strength, expressed as expected club rating out of 100.
+// Each club varies around its country's level, allowing domestic variation and upsets.
+const countrySportStrength={
+ 'Australia':{Football:72,Basketball:79,Handball:48,Cricket:94},
+ 'New Zealand':{Football:69,Basketball:74,Handball:54,Cricket:86},
+ 'Denmark':{Football:83,Basketball:72,Handball:94,Cricket:48},
+ 'Finland':{Football:72,Basketball:76,Handball:82,Cricket:45},
+ 'Iceland':{Football:69,Basketball:64,Handball:76,Cricket:38},
+ 'Norway':{Football:78,Basketball:71,Handball:90,Cricket:46},
+ 'Sweden':{Football:82,Basketball:80,Handball:91,Cricket:52},
+ 'Estonia':{Football:64,Basketball:69,Handball:67,Cricket:38},
+ 'Latvia':{Football:67,Basketball:83,Handball:73,Cricket:40},
+ 'Lithuania':{Football:72,Basketball:92,Handball:79,Cricket:42},
+ 'England':{Football:94,Basketball:81,Handball:79,Cricket:92},
+ 'Scotland':{Football:79,Basketball:69,Handball:70,Cricket:73},
+ 'Wales':{Football:75,Basketball:66,Handball:68,Cricket:57},
+ 'Northern Ireland':{Football:69,Basketball:63,Handball:65,Cricket:55},
+ 'Ireland':{Football:76,Basketball:69,Handball:73,Cricket:78},
+ 'Germany':{Football:93,Basketball:89,Handball:95,Cricket:58},
+ 'France':{Football:94,Basketball:88,Handball:93,Cricket:56},
+ 'Netherlands':{Football:91,Basketball:82,Handball:82,Cricket:86},
+ 'Belgium':{Football:89,Basketball:81,Handball:84,Cricket:61},
+ 'Luxembourg':{Football:66,Basketball:66,Handball:64,Cricket:40},
+ 'Switzerland':{Football:84,Basketball:79,Handball:80,Cricket:49},
+ 'Austria':{Football:80,Basketball:77,Handball:84,Cricket:50},
+ 'Poland':{Football:82,Basketball:79,Handball:84,Cricket:55},
+ 'Czechia':{Football:80,Basketball:78,Handball:82,Cricket:66},
+ 'Slovakia':{Football:76,Basketball:72,Handball:79,Cricket:53},
+ 'Hungary':{Football:82,Basketball:76,Handball:92,Cricket:52}
+};
+function clubSportRatings(country,clubId){
+ const strengths=countrySportStrength[country]||{Football:65,Basketball:65,Handball:65,Cricket:55};
+ return Object.fromEntries(sports.map(sp=>[sp,Math.max(0,Math.min(100,Math.round(strengths[sp]+(rand(hash(clubId+'-'+sp+'-country-rating'))()-.5)*14)))]));
+}
+function applyCountryRatings(w){
+ Object.entries(w.leagues||{}).forEach(([key,clubs])=>{
+  const country=key.split('|')[0];
+  clubs.forEach(club=>{club.ratings=clubSportRatings(country,club.id);});
+ });
+}
 const rand=(seed)=>{let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
 function buildClubs(country,region){
  const places=cities[region]||cities['New Zealand'];
  const codes={'Australia':'AU','New Zealand':'NZ','Denmark':'DK','Finland':'FI','Iceland':'IS','Norway':'NO','Sweden':'SE','Estonia':'EE','Latvia':'LV','Lithuania':'LT','Germany':'GER','France':'FRA','Netherlands':'NED','Belgium':'BEL','Luxembourg':'LUX','Switzerland':'SUI','Austria':'AUT','Poland':'POL','Czechia':'CZE','Slovakia':'SVK','Hungary':'HUN','England':'ENG','Scotland':'SCO','Wales':'WAL','Northern Ireland':'NIR','Ireland':'IRL'};
  const code=codes[country]||country.slice(0,3).toUpperCase();
- return places.map((city,i)=>({id:code+'-'+i,name:country==='Scotland'&&city==='Perth'?'Perth Highlanders':city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:Object.fromEntries(sports.map((sp,j)=>[sp,54+Math.floor(rand(hash(city+sp))()*35)]))}));
+ return places.map((city,i)=>{const id=code+'-'+i;return {id,name:country==='Scotland'&&city==='Perth'?'Perth Highlanders':city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:clubSportRatings(country,id)};});
 }
 function makeSquad(club,sp){
  const positions=roles[sp],rng=rand(hash(club.id+sp+'roster'));
@@ -239,7 +279,7 @@ function addNationalCompetition(w){
   places.forEach((city,i)=>{
    const id='AU-NEW-'+ri+'-'+i;
    if(w.leagues[regionalKey].some(c=>c.id===id)||w.leagues[regionalKey].length>=8)return;
-   const club={id,name:city+' '+(i===0?'Athletic':'United'),city,ratings:Object.fromEntries(sports.map(sp=>[sp,54+Math.floor(rand(hash(id+sp))()*35)]))};
+   const club={id,name:city+' '+(i===0?'Athletic':'United'),city,ratings:clubSportRatings('Australia',id)};
    w.leagues[regionalKey].push(club);
    sports.forEach(sp=>{
     w.standings[regionalKey][sp]=w.standings[regionalKey][sp]||[];
@@ -258,7 +298,7 @@ function addNorthernEuropeLeagues(w){
   clubs.forEach(club=>{w.squads=w.squads||{};w.squads[club.id]={};sports.forEach(sp=>w.squads[club.id][sp]=makeSquad(club,sp));});
  });
 }
-function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);addNorthernEuropeLeagues(raw);const scotland=raw.leagues['Scotland|Scotland']||[];scotland.forEach(club=>{if(club.city==='Perth')club.name='Perth Highlanders';});return raw;}}catch(e){}return freshWorld();}
+function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);addNorthernEuropeLeagues(raw);applyCountryRatings(raw);const scotland=raw.leagues['Scotland|Scotland']||[];scotland.forEach(club=>{if(club.city==='Perth')club.name='Perth Highlanders';});return raw;}}catch(e){}return freshWorld();}
 let world=load(),view='table',selectedMatch=null;ensureSquads();
 function upgradeFootballResults(){
  let changed=false;
@@ -542,7 +582,7 @@ function renderMatchPage(){
  $('backToFixturesBottom').addEventListener('click',()=>{view='fixtures';render();});
 }
 function renderClubs(){
- $('viewContent').innerHTML='<div class="vt-competition-grid">'+league().map(c=>'<article class="vt-comp"><strong>'+c.name+'</strong><p>'+c.city+' · '+sports.map(s=>s+': '+c.ratings[s]).join(' · ')+'</p></article>').join('')+'</div>';
+ $('viewContent').innerHTML='<div class="vt-competition-grid">'+league().map(c=>'<article class="vt-comp"><strong>'+c.name+'</strong><p>'+c.city+' · '+sports.map(s=>s+': '+c.ratings[s]+'/100').join(' · ')+'</p></article>').join('')+'</div>';
 }
 function renderPlayers(){
  const sp=$('sport').value,key=selectedKey(),clubFilter=$('playerClub')?.value||'ALL';
