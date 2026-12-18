@@ -304,6 +304,7 @@ function makeEnglishClub(city,id){
  return {id,name:city+' '+suffixes[hash(city)%suffixes.length],city,ratings:clubSportRatings('England',id)};
 }
 function addEnglishDivisions(w){
+ w.standings=w.standings||{};w.squads=w.squads||{};
  const oldKey='England|England',divisionKeys=['England|Division 1','England|Division 2','England|Division 3'];
  if(divisionKeys.every(k=>w.leagues[k]))return;
  const legacy=w.leagues[oldKey]||[];
@@ -342,7 +343,6 @@ function englishOverallTable(w,division){
 function finishEnglishSeason(w){
  const first=englishOverallTable(w,1),second=englishOverallTable(w,2),third=englishOverallTable(w,3);
  const promoted2=second.slice(0,3).map(x=>x.club),relegated1=first.slice(-3).map(x=>x.club);
- const promoted1=first.filter(x=>!relegated1.some(c=>c.id===x.club.id)).slice(0,0).map(x=>x.club);
  const promoted3=third.slice(0,3).map(x=>x.club),relegated2=second.slice(-3).map(x=>x.club);
  const moves=[...promoted2.map(c=>[c,2,1]),...relegated1.map(c=>[c,1,2]),...promoted3.map(c=>[c,3,2]),...relegated2.map(c=>[c,2,3])];
  moves.forEach(([club,from,to])=>{
