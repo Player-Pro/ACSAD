@@ -47,7 +47,7 @@ html{overflow-x:hidden}body{min-width:320px}img{max-width:100%}a:focus-visible,b
 
 
 /* ACSAD original light theme restored — gaming and Virtual Tournament retain their own styling. */
-body.competition-edition:not(.gaming-page){
+body.competition-edition{
   --c-bg:#f6f8fc;
   --c-panel:#ffffff;
   --c-panel2:#edf3fc;
@@ -58,65 +58,65 @@ body.competition-edition:not(.gaming-page){
   background:var(--c-bg);
   color:var(--c-text);
 }
-body.competition-edition:not(.gaming-page) a{color:var(--blue)}
-body.competition-edition:not(.gaming-page) .competition-header{
+body.competition-edition a{color:var(--blue)}
+body.competition-edition .competition-header{
   background:rgba(255,255,255,.96);
   border-bottom:1px solid #e5ebf3;
   box-shadow:0 3px 16px rgba(22,45,82,.04);
 }
-body.competition-edition:not(.gaming-page) .competition-brand strong{color:#14233b}
-body.competition-edition:not(.gaming-page) .competition-brand strong span{color:#1769e8}
-body.competition-edition:not(.gaming-page) .competition-brand small{color:#64748b}
-body.competition-edition:not(.gaming-page) .competition-header nav a{color:#52627a}
-body.competition-edition:not(.gaming-page) .competition-header nav a:hover{background:#eaf2ff;color:#1769e8}
-body.competition-edition:not(.gaming-page) .competition-header nav .competition-admin{border-color:#d8e1ed;color:#1769e8}
-body.competition-edition:not(.gaming-page) .competition-hero{
+body.competition-edition .competition-brand strong{color:#14233b}
+body.competition-edition .competition-brand strong span{color:#1769e8}
+body.competition-edition .competition-brand small{color:#64748b}
+body.competition-edition .competition-header nav a{color:#52627a}
+body.competition-edition .competition-header nav a:hover{background:#eaf2ff;color:#1769e8}
+body.competition-edition .competition-header nav .competition-admin{border-color:#d8e1ed;color:#1769e8}
+body.competition-edition .competition-hero{
   background:linear-gradient(115deg,#0d2e68 0%,#145ac4 58%,#3387f2 100%);
   border:0;
   box-shadow:0 22px 55px rgba(23,105,232,.16);
 }
-body.competition-edition:not(.gaming-page) .competition-hero h1 em{color:#cfe2ff}
-body.competition-edition:not(.gaming-page) .competition-hero-foot{color:#d5e5fb}
-body.competition-edition:not(.gaming-page) .competition-format-card,
-body.competition-edition:not(.gaming-page) .competition-data-card,
-body.competition-edition:not(.gaming-page) .team-sheet,
-body.competition-edition:not(.gaming-page) .competition-ladder-placeholder{
+body.competition-edition .competition-hero h1 em{color:#cfe2ff}
+body.competition-edition .competition-hero-foot{color:#d5e5fb}
+body.competition-edition .competition-format-card,
+body.competition-edition .competition-data-card,
+body.competition-edition .team-sheet,
+body.competition-edition .competition-ladder-placeholder{
   background:#fff;
   border-color:#e5ebf3;
   box-shadow:0 12px 35px rgba(22,45,82,.06);
 }
-body.competition-edition:not(.gaming-page) .competition-format-card>span,
-body.competition-edition:not(.gaming-page) .competition-section-heading>p,
-body.competition-edition:not(.gaming-page) .competition-format-card p,
-body.competition-edition:not(.gaming-page) .competition-data-card p,
-body.competition-edition:not(.gaming-page) .competition-ladder-note{color:#64748b}
-body.competition-edition:not(.gaming-page) .competition-format-card>b,
-body.competition-edition:not(.gaming-page) .competition-data-meta,
-body.competition-edition:not(.gaming-page) .competition-read{color:#1769e8}
-body.competition-edition:not(.gaming-page) .competition-status-row>div,
-body.competition-edition:not(.gaming-page) .competition-next-card,
-body.competition-edition:not(.gaming-page) .award-note{
+body.competition-edition .competition-format-card>span,
+body.competition-edition .competition-section-heading>p,
+body.competition-edition .competition-format-card p,
+body.competition-edition .competition-data-card p,
+body.competition-edition .competition-ladder-note{color:#64748b}
+body.competition-edition .competition-format-card>b,
+body.competition-edition .competition-data-meta,
+body.competition-edition .competition-read{color:#1769e8}
+body.competition-edition .competition-status-row>div,
+body.competition-edition .competition-next-card,
+body.competition-edition .award-note{
   background:#fff;
   border-color:#e5ebf3;
   color:#14233b;
 }
-body.competition-edition:not(.gaming-page) .competition-footer{
+body.competition-edition .competition-footer{
   background:#fff;
   border-top:1px solid #e5ebf3;
   color:#14233b;
 }
-body.competition-edition:not(.gaming-page) .competition-footer small{color:#64748b}
-body.competition-edition:not(.gaming-page) .competition-footer>a:last-child{color:#1769e8}
-body.competition-edition:not(.gaming-page) .competition-button{
+body.competition-edition .competition-footer small{color:#64748b}
+body.competition-edition .competition-footer>a:last-child{color:#1769e8}
+body.competition-edition .competition-button{
   background:#1769e8;
   color:#fff;
 }
-body.competition-edition:not(.gaming-page) .competition-button:hover{background:#0e4fb8;color:#fff}
-body.competition-edition:not(.gaming-page) .awards-hero{
+body.competition-edition .competition-button:hover{background:#0e4fb8;color:#fff}
+body.competition-edition .awards-hero{
   background:linear-gradient(115deg,#0d2e68 0%,#145ac4 58%,#3387f2 100%);
   border:0;
 }
-body.competition-edition:not(.gaming-page) .award-winner{background:#fff;border-color:#e5ebf3}
-body.competition-edition:not(.gaming-page) .award-winner p{color:#64748b}
-body.competition-edition:not(.gaming-page) .award-winner-mark{border-color:#1769e8;color:#1769e8}
-body.competition-edition:not(.gaming-page) .team-sheet{color:#14233b}
+body.competition-edition .award-winner{background:#fff;border-color:#e5ebf3}
+body.competition-edition .award-winner p{color:#64748b}
+body.competition-edition .award-winner-mark{border-color:#1769e8;color:#1769e8}
+body.competition-edition .team-sheet{color:#14233b}
