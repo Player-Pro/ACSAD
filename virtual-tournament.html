@@ -181,6 +181,13 @@ const nationalNamePools={
  'Bosnia and Herzegovina':[['Amar','Haris','Tarik','Adin','Dino','Kerim','Emir','Benjamin','Emin','Luka','Amina','Lejla','Sara','Emina','Hana','Ajla','Una','Džan','Nedim','Faruk'],['Hodžić','Hadžić','Kovačević','Marković','Babić','Petrović','Jukić','Delić','Ibrahimović','Musić','Halilović','Muratović','Tomić','Karić','Mehić','Smajić','Đurić','Pavlović','Čengić','Avdić']],
  'Montenegro':[['Luka','Vuk','Nikola','Petar','Andrija','Pavle','Lazar','Stefan','Miloš','Filip','Milica','Jovana','Teodora','Anđela','Sara','Katarina','Mia','Sofija','Vasilije','Bogdan'],['Popović','Jovanović','Vuković','Radović','Kovačević','Nikolić','Marković','Đukanović','Božović','Milošević','Ivanović','Milić','Pejović','Lekić','Knežević','Bulatović','Pavlović','Drašković','Vujović','Lazović']],
  'Albania':[['Noel','Amar','Elias','Aron','Jon','Arian','Erion','Klea','Amelia','Sara','Ema','Dea','Lea','Anisa','Elira','Enis','Dion','Kejsi','Rei','Ardit'],['Hoxha','Shehu','Kola','Leka','Dervishi','Prifti','Marku','Gjoni','Meta','Basha','Krasniqi','Berisha','Bytyqi','Gashi','Rama','Doda','Mema','Shala','Maliqi','Islami']]
+
+ 'Australia':[['Jack','Oliver','William','Charlie','Thomas','Lucas','Henry','Cooper','Mia','Charlotte','Isla','Olivia','Ava','Matilda','Ruby','Chloe','Harper','Sophie','Lachlan','Hamish'],['Smith','Jones','Williams','Brown','Wilson','Taylor','Johnson','White','Martin','Anderson','Thompson','Walker','Harris','Ryan','Campbell','Kelly','Murphy','Bennett','Clarke','Robinson']],
+ 'New Zealand':[['Aria','Isla','Charlotte','Amelia','Mila','Oliver','Noah','Leo','Jack','Luca','Mason','Theo','Finn','Tane','Wiremu','Maia','Anahera','Aroha','Hana','Kauri'],['Smith','Wilson','Williams','Brown','Taylor','Jones','Anderson','Thompson','Martin','Walker','Robinson','Clarke','McKenzie','Campbell','Reid','Thomson','Wihongi','Rangi','Tāne','Ngata']],
+ 'England':[['Oliver','George','Harry','Arthur','Leo','Jack','Charlie','Freddie','Alfie','Oscar','Amelia','Isla','Ava','Lily','Emily','Olivia','Grace','Florence','Freya','Poppy'],['Smith','Jones','Taylor','Brown','Williams','Wilson','Johnson','Davies','Robinson','Wright','Thompson','Evans','Walker','White','Edwards','Hughes','Green','Hall','Lewis','Clarke']],
+ 'Scotland':[['Finlay','Callum','Euan','Fraser','Hamish','Alistair','Gregor','Lewis','Angus','Rory','Isla','Eilidh','Fiona','Skye','Ailsa','Maisie','Iona','Morag','Freya','Mairi'],['Campbell','Stewart','Robertson','Thomson','MacDonald','Anderson','Scott','Murray','Reid','Morrison','Fraser','Graham','Ross','Watson','MacLeod','Ferguson','Cameron','Paterson','Duncan','Wallace']],
+ 'Wales':[['Dylan','Dafydd','Rhys','Owain','Gethin','Iwan','Tomos','Morgan','Osian','Gruffydd','Carys','Seren','Megan','Ffion','Eleri','Lowri','Nia','Anwen','Mali','Bethan'],['Jones','Davies','Williams','Evans','Thomas','Roberts','Lewis','Hughes','Morgan','Price','Griffiths','Edwards','Owen','Rees','Lloyd','Pritchard','Phillips','Parry','Bowen','Vaughan']],
+ 'Northern Ireland':[['Conor','Ciarán','Oisín','Cathal','Ronan','Declan','Eoin','Niall','Patrick','Seán','Aoife','Caoimhe','Niamh','Erin','Clodagh','Orla','Saoirse','Ciara','Éabha','Maeve'],['Wilson','Campbell','Kelly','Murphy','Robinson','Thompson','Johnston','Stewart','Brown','Doherty','McLaughlin','O’Neill','McCann','Reid','Moore','McKenna','Bell','Murray','Graham','Armstrong']],
 };
 const roles={Football:['Goalkeeper','Defender','Defender','Defender','Defender','Midfielder','Midfielder','Midfielder','Midfielder','Forward','Forward','Forward'],Basketball:['Point Guard','Shooting Guard','Shooting Guard','Small Forward','Small Forward','Power Forward','Power Forward','Centre','Centre','Guard','Forward','Forward'],Handball:['Goalkeeper','Left Wing','Right Wing','Left Back','Centre Back','Right Back','Pivot','Wing','Back','Back','Pivot','Goalkeeper'],Cricket:['Batter','Batter','Batter','Batter','Wicketkeeper','All-rounder','All-rounder','All-rounder','Bowler','Bowler','Bowler','Bowler']};
 const metricLabels={Football:'Goals',Basketball:'Points',Handball:'Goals',Cricket:'Runs'};
@@ -257,7 +264,6 @@ function ensureSquads(){
  }));
 }
 function applyNationalityNames(w){
- const exempt=new Set(['Australia','New Zealand','England','Scotland','Wales','Northern Ireland']);
  const countryByClub={};
  Object.entries(w.leagues||{}).forEach(([key,clubs])=>{
   const country=key.split('|')[0];
@@ -265,7 +271,7 @@ function applyNationalityNames(w){
  });
  Object.entries(w.squads||{}).forEach(([clubId,bySport])=>{
   const country=countryByClub[clubId],pool=nationalNamePools[country];
-  if(!pool||exempt.has(country))return;
+  if(!pool)return;
   Object.values(bySport||{}).forEach(players=>(players||[]).forEach(player=>{
    const seed=hash(player.id||clubId+'-'+(player.name||''));
    const first=pool[0][hash('first-'+seed)%pool[0].length];
