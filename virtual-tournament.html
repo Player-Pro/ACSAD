@@ -135,7 +135,7 @@ function buildClubs(country,region){
  const places=cities[region]||cities['New Zealand'];
  const codes={'Australia':'AU','New Zealand':'NZ','Denmark':'DK','Finland':'FI','Iceland':'IS','Norway':'NO','Sweden':'SE','Estonia':'EE','Latvia':'LV','Lithuania':'LT','England':'ENG','Scotland':'SCO','Wales':'WAL','Northern Ireland':'NIR','Ireland':'IRL'};
  const code=codes[country]||country.slice(0,3).toUpperCase();
- return places.map((city,i)=>({id:code+'-'+i,name:city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:Object.fromEntries(sports.map((sp,j)=>[sp,54+Math.floor(rand(hash(city+sp))()*35)]))}));
+ return places.map((city,i)=>({id:code+'-'+i,name:country==='Scotland'&&city==='Perth'?'Perth Highlanders':city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:Object.fromEntries(sports.map((sp,j)=>[sp,54+Math.floor(rand(hash(city+sp))()*35)]))}));
 }
 function makeSquad(club,sp){
  const positions=roles[sp],rng=rand(hash(club.id+sp+'roster'));
@@ -247,7 +247,7 @@ function addNorthernEuropeLeagues(w){
   clubs.forEach(club=>{w.squads=w.squads||{};w.squads[club.id]={};sports.forEach(sp=>w.squads[club.id][sp]=makeSquad(club,sp));});
  });
 }
-function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);addNorthernEuropeLeagues(raw);return raw;}}catch(e){}return freshWorld();}
+function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);addNorthernEuropeLeagues(raw);const scotland=raw.leagues['Scotland|Scotland']||[];scotland.forEach(club=>{if(club.city==='Perth')club.name='Perth Highlanders';});return raw;}}catch(e){}return freshWorld();}
 let world=load(),view='table',selectedMatch=null;ensureSquads();
 function upgradeFootballResults(){
  let changed=false;
