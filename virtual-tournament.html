@@ -141,7 +141,7 @@ function distribute(total,players,rng){
  for(let n=0;n<total;n++)out[Math.floor(rng()*players.length)]++;
  return out;
 }
-function updatePlayerMatch(club,opponent,sp,score,opponentScore,rng,cricketInnings=null,basketballStats=null){
+function updatePlayerMatch(club,opponent,sp,score,opponentScore,rng,cricketInnings=null,basketballStats=null,handballStats=null){
  const squad=world.squads[club.id][sp],activeCount=sp==='Basketball'?8:sp==='Cricket'?11:sp==='Handball'?9:11;
  const active=squad.slice().sort(()=>rng()-.5).slice(0,activeCount);
  active.forEach(p=>{p.apps++;p.ratingCount++;p.ratingTotal+=Math.max(4.5,Math.min(10,6.1+(club.ratings[sp]-65)/35+(rng()-.5)*2.2));});
@@ -366,6 +366,31 @@ function upgradeBasketballResults(){
  if(changed)save();
 }
 upgradeBasketballResults();
+function makeHandballMatch(home,away,homeScore,awayScore,rng){
+ const makeTeam=(club,goals,opponentGoals)=>{
+  const squad=world.squads[club.id].Handball.slice(0,9),scorers=squad.filter(p=>p.position!=='Goalkeeper'),goalCounts=distribute(goals,scorers,rng);
+  const players=squad.map(p=>{
+   const isKeeper=p.position==='Goalkeeper',scored=isKeeper?0:goalCounts[scorers.findIndex(x=>x.id===p.id)]||0;
+   const attempts=isKeeper?0:scored+Math.floor(rng()*5)+2;
+   return {id:p.id,name:p.name,position:p.position,minutes:isKeeper?60:Math.max(12,Math.round(25+rng()*30)),goals:scored,shots:attempts,assists:isKeeper?0:Math.min(goals-scored,Math.floor(rng()*4)),saves:isKeeper?Math.max(0,Math.round(opponentGoals*(.22+rng()*.18))):0,blocks:isKeeper?0:Math.floor(rng()*3),steals:Math.floor(rng()*3),turnovers:isKeeper?Math.floor(rng()*2):Math.floor(rng()*4),fouls:Math.floor(rng()*4),twoMinuteSuspensions:rng()<.12?1:0,rating:Number((6.0+rng()*1.8+scored*.32+(isKeeper?Math.min(1.2,opponentGoals*.035):0)).toFixed(1))};
+  });
+  const keeper=players.find(p=>p.position==='Goalkeeper');
+  const totalSaves=keeper?keeper.saves:Math.round(opponentGoals*.3);
+  const firstHalf=Math.max(0,Math.round(goals*(.42+rng()*.16)));
+  return {club:club.name,score:goals,halfScores:[firstHalf,goals-firstHalf],players,teamStats:{shots:players.reduce((n,p)=>n+p.shots,0),saves:totalSaves,assists:players.reduce((n,p)=>n+p.assists,0),blocks:players.reduce((n,p)=>n+p.blocks,0),steals:players.reduce((n,p)=>n+p.steals,0),turnovers:players.reduce((n,p)=>n+p.turnovers,0),fouls:players.reduce((n,p)=>n+p.fouls,0),twoMinuteSuspensions:players.reduce((n,p)=>n+p.twoMinuteSuspensions,0)}};
+ };
+ return {home:makeTeam(home,homeScore,awayScore),away:makeTeam(away,awayScore,homeScore)};
+}
+function upgradeHandballResults(){
+ let changed=false;
+ world.results.forEach(match=>{
+  if(match.sport!=='Handball'||match.handball)return;
+  const key=match.country+'|'+match.region,clubs=world.leagues[key]||[],home=clubs.find(c=>c.name===match.home),away=clubs.find(c=>c.name===match.away);
+  if(home&&away){match.handball=makeHandballMatch(home,away,match.h,match.a,rand(hash('handball-match-'+match.season+'-'+match.cycle+'-'+match.region+'-'+match.home+'-'+match.away)));changed=true;}
+ });
+ if(changed)save();
+}
+upgradeHandballResults();
 function cricketCardHTML(inn,heading){
  const strike=p=>p.balls?(p.runs*100/p.balls).toFixed(1):'0.0';
  const economy=b=>b.balls?(b.runs/(b.balls/6)).toFixed(2):'0.00';
@@ -390,11 +415,11 @@ function simulateRound(){
     const awayXg=Math.max(.35,Math.min(2.65,1.35+(ratingA-ratingH)*.018));
     h=poisson(homeXg);a=poisson(awayXg);
    }
-   const basketballMatch=sp==='Basketball'?makeBasketballMatch(home,away,h,a,r):null;
+   const basketballMatch=sp==='Basketball'?makeBasketballMatch(home,away,h,a,r):null;\n   const handballMatch=sp==='Handball'?makeHandballMatch(home,away,h,a,r):null;
    const rows=world.standings[key][sp],rh=rows.find(x=>x.id===home.id),ra=rows.find(x=>x.id===away.id);
-   updatePlayerMatch(home,away,sp,h,a,r,sp==='Cricket'?firstInnings:null,basketballMatch?.home);updatePlayerMatch(away,home,sp,a,h,r,sp==='Cricket'?secondInnings:null,basketballMatch?.away);
+   updatePlayerMatch(home,away,sp,h,a,r,sp==='Cricket'?firstInnings:null,basketballMatch?.home,handballMatch?.home);updatePlayerMatch(away,home,sp,a,h,r,sp==='Cricket'?secondInnings:null,basketballMatch?.away,handballMatch?.away);
    [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;row.for+=f;row.against+=o;if(f>o){row.w++;row.pts+=3;}else if(f===o){row.d++;row.pts+=1;}else{row.l++;}});
-   world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a,...(sp==='Cricket'?{scorecard:{first:firstInnings,second:secondInnings}}:{}),...(sp==='Football'?{football:makeFootballMatch(home,away,h,a,r)}:{}),...(sp==='Basketball'?{basketball:basketballMatch}:{})});
+   world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a,...(sp==='Cricket'?{scorecard:{first:firstInnings,second:secondInnings}}:{}),...(sp==='Football'?{football:makeFootballMatch(home,away,h,a,r)}:{}),...(sp==='Basketball'?{basketball:basketballMatch}:{}),...(sp==='Handball'?{handball:handballMatch}:{})});
   });
  });
  world.results=world.results.slice(0,1200);
@@ -428,7 +453,7 @@ function renderFixtures(){
    const first=x.scorecard.first,second=x.scorecard.second;
    return '<article class="vt-comp"><div class="vt-fixture"><span class="home">'+x.home+'<small>'+first.total+'/'+first.wickets+' ('+first.overs+' ov)</small></span><span class="vt-score">'+cricketResultText(x)+'<small>Cycle '+x.cycle+' · Season '+x.season+'</small></span><span class="away">'+x.away+'<small>'+second.total+'/'+second.wickets+' ('+second.overs+' ov)</small></span></div><button class="vt-button secondary full vt-matchlink" data-match-index="'+i+'">VIEW FULL MATCH →</button></article>';
   }
-  return '<article class="vt-comp"><div class="vt-fixture"><span class="home">'+x.home+'<small>HOME</small></span><span class="vt-score">'+x.h+' – '+x.a+'<small>Cycle '+x.cycle+' · Season '+x.season+'</small></span><span class="away">'+x.away+'<small>AWAY</small></span></div>'+(sp==='Football'||sp==='Basketball'?'<button class="vt-button secondary full vt-matchlink" data-match-index="'+i+'">VIEW FULL MATCH →</button>':'')+'</article>';
+  return '<article class="vt-comp"><div class="vt-fixture"><span class="home">'+x.home+'<small>HOME</small></span><span class="vt-score">'+x.h+' – '+x.a+'<small>Cycle '+x.cycle+' · Season '+x.season+'</small></span><span class="away">'+x.away+'<small>AWAY</small></span></div>'+(sp==='Football'||sp==='Basketball'||sp==='Handball'?'<button class="vt-button secondary full vt-matchlink" data-match-index="'+i+'">VIEW FULL MATCH →</button>':'')+'</article>';
  }).join('')+'</div>':'<div class="vt-empty">No results yet for this sport. Results appear as the world advances through its cycles.</div>';
  $('viewContent').querySelectorAll('[data-match-index]').forEach(button=>button.addEventListener('click',()=>{selectedMatch=results[Number(button.dataset.matchIndex)];view='match';render();}));
 }
@@ -459,8 +484,19 @@ function renderBasketballMatchPage(){
  $('backToFixtures').addEventListener('click',()=>{view='fixtures';render();});
  $('backToFixturesBottom').addEventListener('click',()=>{view='fixtures';render();});
 }
+function renderHandballMatchPage(){
+ const x=selectedMatch,h=x.handball;if(!h){view='fixtures';render();return;}
+ const result=x.h===x.a?'Match drawn':(x.h>x.a?x.home+' won by '+(x.h-x.a)+' goals':x.away+' won by '+(x.a-x.h)+' goals');
+ const halfRows=[0,1].map(i=>'<tr><td>'+(i===0?'1st half':'2nd half')+'</td><td class="num">'+h.home.halfScores[i]+'</td><td class="num">'+h.away.halfScores[i]+'</td></tr>').join('');
+ const statRows=[['Shots',h.home.teamStats.shots,h.away.teamStats.shots],['Goalkeeper saves',h.home.teamStats.saves,h.away.teamStats.saves],['Assists',h.home.teamStats.assists,h.away.teamStats.assists],['Blocks',h.home.teamStats.blocks,h.away.teamStats.blocks],['Steals',h.home.teamStats.steals,h.away.teamStats.steals],['Turnovers',h.home.teamStats.turnovers,h.away.teamStats.turnovers],['Fouls',h.home.teamStats.fouls,h.away.teamStats.fouls],['2-minute suspensions',h.home.teamStats.twoMinuteSuspensions,h.away.teamStats.twoMinuteSuspensions]];
+ const statsHTML=statRows.map(([label,a,b])=>'<div class="vt-statline"><strong>'+a+'</strong><div><div style="text-align:center;font-size:.75rem;color:var(--vt-muted);margin-bottom:5px">'+label+'</div><div class="vt-statbar"><span style="width:'+((a+b)?a/(a+b)*100:50)+'%"></span></div></div><strong>'+b+'</strong></div>').join('');
+ const playerTable=(team,players)=>'<section class="vt-innings"><h3>'+team+' · Player match stats</h3><div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>PLAYER</th><th>POS</th><th class="num">MIN</th><th class="num">G</th><th class="num">SH</th><th class="num">AST</th><th class="num">SV</th><th class="num">BLK</th><th class="num">STL</th><th class="num">TO</th><th class="num">2M</th><th class="num">RTG</th></tr></thead><tbody>'+players.slice().sort((a,b)=>b.goals-a.goals||b.rating-a.rating).map(p=>'<tr><td class="vt-player-name">'+p.name+'</td><td>'+p.position+'</td><td class="num">'+p.minutes+'</td><td class="num"><b>'+p.goals+'</b></td><td class="num">'+p.shots+'</td><td class="num">'+p.assists+'</td><td class="num">'+p.saves+'</td><td class="num">'+p.blocks+'</td><td class="num">'+p.steals+'</td><td class="num">'+p.turnovers+'</td><td class="num">'+p.twoMinuteSuspensions+'</td><td class="num vt-rating">'+p.rating.toFixed(1)+'</td></tr>').join('')+'</tbody></table></div></section>';
+ $('viewContent').innerHTML='<div class="vt-matchpage"><div class="vt-matchactions"><button class="vt-button secondary" id="backToFixtures">← BACK TO RESULTS</button><span class="vt-pill">'+x.country+' · '+x.region+' · Season '+x.season+' · Cycle '+x.cycle+'</span></div><header class="vt-matchhero"><div class="vt-tag">HANDBALL · FULL MATCH CENTRE</div><div class="vt-matchteams"><div class="vt-matchteam">'+x.home+'<div class="vt-muted" style="font-size:.78rem;font-weight:600">HOME</div></div><div class="vt-matchscore">'+x.h+' – '+x.a+'</div><div class="vt-matchteam">'+x.away+'<div class="vt-muted" style="font-size:.78rem;font-weight:600">AWAY</div></div></div><div class="vt-matchresult" style="font-size:1.08rem;color:var(--vt-accent);margin-top:12px">'+result+'</div></header><section class="vt-innings"><h3>Half-by-half scoring</h3><div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>PERIOD</th><th class="num">'+x.home+'</th><th class="num">'+x.away+'</th></tr></thead><tbody>'+halfRows+'<tr><td><b>FINAL</b></td><td class="num"><b>'+x.h+'</b></td><td class="num"><b>'+x.a+'</b></td></tr></tbody></table></div></section><section class="vt-innings"><h3>Team statistics</h3><div class="vt-team-stat-head"><span>'+x.home+'</span><span>STAT</span><span>'+x.away+'</span></div><div class="vt-football-stats">'+statsHTML+'</div></section>'+playerTable(x.home,h.home.players)+playerTable(x.away,h.away.players)+'<div class="vt-matchactions"><button class="vt-button secondary" id="backToFixturesBottom">← BACK TO RESULTS</button><span class="vt-note">Full-time match centre · ACSAD Virtual Tournament</span></div></div>';
+ $('backToFixtures').addEventListener('click',()=>{view='fixtures';render();});
+ $('backToFixturesBottom').addEventListener('click',()=>{view='fixtures';render();});
+}
 function renderMatchPage(){
- const x=selectedMatch;if(x?.football){renderFootballMatchPage();return;}if(x?.basketball){renderBasketballMatchPage();return;}if(!x?.scorecard){view='fixtures';render();return;}
+ const x=selectedMatch;if(x?.football){renderFootballMatchPage();return;}if(x?.basketball){renderBasketballMatchPage();return;}if(x?.handball){renderHandballMatchPage();return;}if(!x?.scorecard){view='fixtures';render();return;}
  const first=x.scorecard.first,second=x.scorecard.second;
  $('viewContent').innerHTML='<div class="vt-matchpage"><div class="vt-matchactions"><button class="vt-button secondary" id="backToFixtures">← BACK TO RESULTS</button><span class="vt-pill">'+x.country+' · '+x.region+' · Season '+x.season+' · Cycle '+x.cycle+'</span></div><header class="vt-matchhero"><div class="vt-tag">T20 CRICKET · FULL MATCH</div><div class="vt-matchteams"><div class="vt-matchteam">'+x.home+'<div class="vt-muted" style="font-size:.78rem;font-weight:600">HOME</div></div><div class="vt-matchscore">'+first.total+'/'+first.wickets+' – '+second.total+'/'+second.wickets+'</div><div class="vt-matchteam">'+x.away+'<div class="vt-muted" style="font-size:.78rem;font-weight:600">AWAY</div></div></div><div class="vt-matchresult" style="font-size:1.08rem;color:var(--vt-accent);margin-top:12px">'+cricketResultText(x)+'</div></header><section class="vt-innings"><h3>1st Innings · '+x.home+'</h3>'+cricketCardHTML(first,x.home)+'</section><section class="vt-innings"><h3>2nd Innings · '+x.away+'</h3>'+cricketCardHTML(second,x.away)+'</section><div class="vt-matchactions"><button class="vt-button secondary" id="backToFixturesBottom">← BACK TO RESULTS</button><span class="vt-note">Official match scorecard · ACSAD Virtual Tournament</span></div></div>';
  $('backToFixtures').addEventListener('click',()=>{view='fixtures';render();});
