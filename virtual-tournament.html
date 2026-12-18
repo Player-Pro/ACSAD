@@ -76,7 +76,7 @@ body{background:radial-gradient(circle at 85% 0%,#173657 0,transparent 34%),var(
 <aside class="vt-panel vt-sidebar">
 <span class="vt-tag">WORLD EXPLORER</span>
 <label class="vt-label" for="country">Country</label>
-<select class="vt-select" id="country"><option value="Australia">Australia</option><option value="New Zealand">New Zealand</option><option value="Denmark">Denmark</option><option value="Finland">Finland</option><option value="Iceland">Iceland</option><option value="Norway">Norway</option><option value="Sweden">Sweden</option><option value="Estonia">Estonia</option><option value="Latvia">Latvia</option><option value="Lithuania">Lithuania</option><option value="England">England</option><option value="Scotland">Scotland</option><option value="Wales">Wales</option><option value="Northern Ireland">Northern Ireland</option><option value="Ireland">Ireland</option><option value="Germany">Germany</option><option value="France">France</option><option value="Netherlands">Netherlands</option><option value="Belgium">Belgium</option><option value="Luxembourg">Luxembourg</option><option value="Switzerland">Switzerland</option><option value="Austria">Austria</option><option value="Poland">Poland</option><option value="Czechia">Czechia</option><option value="Slovakia">Slovakia</option><option value="Hungary">Hungary</option><option value="Spain">Spain</option><option value="Portugal">Portugal</option><option value="Italy">Italy</option><option value="Greece">Greece</option><option value="Croatia">Croatia</option><option value="Serbia">Serbia</option><option value="Slovenia">Slovenia</option><option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option><option value="Montenegro">Montenegro</option><option value="Albania">Albania</option></select>
+<select class="vt-select" id="country"><option value="Australia">Australia</option><option value="New Zealand">New Zealand</option><option value="Denmark">Denmark</option><option value="Finland">Finland</option><option value="Iceland">Iceland</option><option value="Norway">Norway</option><option value="Sweden">Sweden</option><option value="Estonia">Estonia</option><option value="Latvia">Latvia</option><option value="Lithuania">Lithuania</option><option value="England">England</option><option value="Scotland">Scotland</option><option value="Wales">Wales</option><option value="Northern Ireland">Northern Ireland</option><option value="Ireland">Ireland</option><option value="Germany">Germany</option><option value="France">France</option><option value="Netherlands">Netherlands</option><option value="Belgium">Belgium</option><option value="Luxembourg">Luxembourg</option><option value="Switzerland">Switzerland</option><option value="Austria">Austria</option><option value="Poland">Poland</option><option value="Czechia">Czechia</option><option value="Slovakia">Slovakia</option><option value="Hungary">Hungary</option><option value="Spain">Spain</option><option value="Portugal">Portugal</option><option value="Italy">Italy</option><option value="Greece">Greece</option><option value="Croatia">Croatia</option><option value="Serbia">Serbia</option><option value="Slovenia">Slovenia</option><option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option><option value="Montenegro">Montenegro</option><option value="Albania">Albania</option><option value="Romania">Romania</option><option value="Bulgaria">Bulgaria</option><option value="Ukraine">Ukraine</option><option value="Moldova">Moldova</option><option value="Belarus">Belarus</option><option value="North Macedonia">North Macedonia</option><option value="Cyprus">Cyprus</option></select>
 <label class="vt-label" for="region" id="regionLabel">State / territory</label>
 <select class="vt-select" id="region"></select>
 <label class="vt-label" for="sport">Sport</label>
@@ -139,6 +139,13 @@ const cities={
  'Bosnia and Herzegovina':['Sarajevo','Banja Luka','Tuzla','Zenica','Mostar','Bijeljina','Prijedor','Brčko','Doboj','Cazin'],
  'Montenegro':['Podgorica','Nikšić','Herceg Novi','Bar','Budva','Bijelo Polje','Cetinje','Berane','Ulcinj','Tivat'],
  'Albania':['Tirana','Durrës','Vlorë','Shkodër','Elbasan','Fier','Korçë','Berat','Lushnjë','Kavajë'],
+'Romania':['Bucharest','Cluj-Napoca','Timișoara','Iași','Constanța','Craiova','Brașov','Galați','Oradea','Ploiești'],
+'Bulgaria':['Sofia','Plovdiv','Varna','Burgas','Ruse','Stara Zagora','Pleven','Sliven','Dobrich','Shumen'],
+'Ukraine':['Kyiv','Kharkiv','Odesa','Dnipro','Lviv','Zaporizhzhia','Vinnytsia','Poltava','Chernihiv','Zhytomyr'],
+'Moldova':['Chișinău','Bălți','Tiraspol','Bender','Cahul','Ungheni','Soroca','Orhei','Comrat','Edineț'],
+'Belarus':['Minsk','Gomel','Mogilev','Vitebsk','Grodno','Brest','Bobruisk','Baranovichi','Borisov','Pinsk'],
+'North Macedonia':['Skopje','Bitola','Kumanovo','Prilep','Tetovo','Veles','Ohrid','Gostivar','Štip','Strumica'],
+'Cyprus':['Nicosia','Limassol','Larnaca','Paphos','Famagusta','Kyrenia','Paralimni','Aradippou','Polis','Deryneia'],
 'England':['London','Manchester','Birmingham','Liverpool','Leeds','Newcastle','Bristol','Nottingham','Sheffield','Leicester','Coventry','Bradford','Southampton','Portsmouth','Brighton','Derby','Wolverhampton','Stoke-on-Trent','Plymouth','Sunderland','Reading','Hull','Middlesbrough','Blackpool','Bolton','Preston','Swindon','Oxford','Cambridge','Norwich','Exeter','Luton','Peterborough','York','Chester','Canterbury','Worcester','Gloucester','Ipswich','Barnsley','Doncaster','Rotherham','Wakefield','Huddersfield','Blackburn','Burnley','Grimsby','Chelmsford'],
 'Scotland':['Glasgow','Edinburgh','Aberdeen','Dundee','Inverness','Paisley','Perth','Stirling'],
 'Wales':['Cardiff','Swansea','Newport','Wrexham','Barry','Bridgend','Llanelli','Cwmbran'],
@@ -177,7 +184,14 @@ const nativeNamePools={
 'Slovenia':[['Luka','Jan','Filip','Žan','Nik','Eva','Ema','Mia','Nika','Lara','Jakob','Neža'],['Novak','Horvat','Krajnc','Zupančič','Potočnik','Kovačič','Mlakar','Kos','Vidmar','Golob']],
 'Bosnia and Herzegovina':[['Amar','Dino','Adnan','Haris','Tarik','Amina','Lejla','Sara','Emina','Hana','Emir','Kerim'],['Hodžić','Kovačević','Hadžić','Marković','Petrović','Delić','Čović','Babić','Jukić','Marić']],
 'Montenegro':[['Luka','Vuk','Nikola','Petar','Stefan','Milica','Jovana','Mila','Teodora','Anđela','Andrija','Bogdan'],['Popović','Jovanović','Vuković','Kovačević','Radović','Bojović','Đukanović','Ivanović','Marković','Nikolić']],
-'Albania':[['Ardit','Erion','Klea','Elira','Noel','Amar','Enea','Sara','Kejsi','Enis','Alesia','Rei'],['Hoxha','Shehu','Krasniqi','Leka','Dervishi','Kola','Gashi','Meta','Prifti','Berisha']]
+'Albania':[['Ardit','Erion','Klea','Elira','Noel','Amar','Enea','Sara','Kejsi','Enis','Alesia','Rei'],['Hoxha','Shehu','Krasniqi','Leka','Dervishi','Kola','Gashi','Meta','Prifti','Berisha']],
+'Romania':[['Andrei','Alexandru','Mihai','Ștefan','Ioana','Maria','Elena','Andreea','Daria','Vlad','Rareș','Gabriela'],['Popescu','Ionescu','Popa','Dumitru','Stan','Stoica','Gheorghe','Radu','Munteanu','Dobre']],
+'Bulgaria':[['Georgi','Ivan','Dimitar','Nikolay','Aleksandar','Viktoria','Maria','Elena','Kalina','Mila','Boris','Teodora'],['Ivanov','Georgiev','Dimitrov','Petrov','Nikolov','Stoyanov','Todorov','Hristov','Kolev','Angelov']],
+'Ukraine':[['Oleksandr','Andrii','Dmytro','Maksym','Artem','Anastasiia','Sofiia','Mariia','Kateryna','Yuliia','Bohdan','Mykhailo'],['Shevchenko','Kovalenko','Bondarenko','Tkachenko','Kovalchuk','Kravchenko','Oliynyk','Shevchuk','Polishchuk','Melnyk']],
+'Moldova':[['Ion','Andrei','Mihai','Vlad','Alexandru','Maria','Ana','Elena','Irina','Daria','Sergiu','Nicolae'],['Rusu','Ceban','Ciobanu','Munteanu','Rotaru','Popa','Morar','Cojocaru','Lungu','Balan']],
+'Belarus':[['Aliaksandr','Maksim','Dzmitry','Arciom','Mikita','Anastasiya','Viktoryia','Alena','Katsiaryna','Darya','Ihar','Pavel'],['Ivanov','Kavalenka','Kozlov','Novik','Kuznetsov','Mikhaylov','Maroz','Lukashenka','Sokol','Yermak']],
+'North Macedonia':[['Aleksandar','Stefan','Filip','Marko','Nikola','Elena','Marija','Ana','Ivana','Teodora','Bojan','Viktor'],['Stojanovski','Trajkovski','Petrovski','Nikolovski','Jovanovski','Ristovski','Todorovski','Velkovski','Mitrevski','Dimitrovski']],
+'Cyprus':[['Andreas','Christos','Giorgos','Marios','Nikos','Maria','Eleni','Sofia','Anna','Christina','Petros','Kyriakos'],['Georgiou','Christodoulou','Ioannou','Constantinou','Nicolaou','Andreou','Michael','Demetriou','Charalambous','Savva']]
 };
 function playerNameFor(country,id){
  const pool=nativeNamePools[country];
@@ -229,7 +243,14 @@ const countrySportStrength={
  'Slovenia':{Football:83,Basketball:94,Handball:88,Cricket:38},
  'Bosnia and Herzegovina':{Football:81,Basketball:85,Handball:83,Cricket:36},
  'Montenegro':{Football:76,Basketball:82,Handball:94,Cricket:34},
- 'Albania':{Football:74,Basketball:73,Handball:72,Cricket:32}
+ 'Albania':{Football:74,Basketball:73,Handball:72,Cricket:32},
+ 'Romania':{Football:80,Basketball:76,Handball:79,Cricket:42},
+ 'Bulgaria':{Football:76,Basketball:78,Handball:80,Cricket:38},
+ 'Ukraine':{Football:88,Basketball:86,Handball:84,Cricket:40},
+ 'Moldova':{Football:65,Basketball:66,Handball:68,Cricket:30},
+ 'Belarus':{Football:74,Basketball:73,Handball:85,Cricket:35},
+ 'North Macedonia':{Football:73,Basketball:72,Handball:78,Cricket:34},
+ 'Cyprus':{Football:75,Basketball:73,Handball:76,Cricket:38}
 };
 function clubSportRatings(country,clubId){
  const strengths=countrySportStrength[country]||{Football:65,Basketball:65,Handball:65,Cricket:55};
@@ -244,7 +265,7 @@ function applyCountryRatings(w){
 const rand=(seed)=>{let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
 function buildClubs(country,region){
  const places=cities[region]||cities['New Zealand'];
- const codes={'Australia':'AU','New Zealand':'NZ','Denmark':'DK','Finland':'FI','Iceland':'IS','Norway':'NO','Sweden':'SE','Estonia':'EE','Latvia':'LV','Lithuania':'LT','Germany':'GER','France':'FRA','Netherlands':'NED','Belgium':'BEL','Luxembourg':'LUX','Switzerland':'SUI','Austria':'AUT','Poland':'POL','Czechia':'CZE','Slovakia':'SVK','Hungary':'HUN','Spain':'ESP','Portugal':'POR','Italy':'ITA','Greece':'GRE','Croatia':'CRO','Serbia':'SRB','Slovenia':'SLO','Bosnia and Herzegovina':'BIH','Montenegro':'MNE','Albania':'ALB','England':'ENG','Scotland':'SCO','Wales':'WAL','Northern Ireland':'NIR','Ireland':'IRL'};
+ const codes={'Australia':'AU','New Zealand':'NZ','Denmark':'DK','Finland':'FI','Iceland':'IS','Norway':'NO','Sweden':'SE','Estonia':'EE','Latvia':'LV','Lithuania':'LT','Germany':'GER','France':'FRA','Netherlands':'NED','Belgium':'BEL','Luxembourg':'LUX','Switzerland':'SUI','Austria':'AUT','Poland':'POL','Czechia':'CZE','Slovakia':'SVK','Hungary':'HUN','Spain':'ESP','Portugal':'POR','Italy':'ITA','Greece':'GRE','Croatia':'CRO','Serbia':'SRB','Slovenia':'SLO','Bosnia and Herzegovina':'BIH','Montenegro':'MNE','Albania':'ALB','Romania':'ROU','Bulgaria':'BUL','Ukraine':'UKR','Moldova':'MDA','Belarus':'BLR','North Macedonia':'MKD','Cyprus':'CYP','England':'ENG','Scotland':'SCO','Wales':'WAL','Northern Ireland':'NIR','Ireland':'IRL'};
  const code=codes[country]||country.slice(0,3).toUpperCase();
  return places.map((city,i)=>{const id=code+'-'+i;return {id,country,name:country==='Scotland'&&city==='Perth'?'Perth Highlanders':city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:clubSportRatings(country,id)};});
 }
@@ -358,7 +379,7 @@ function addNationalCompetition(w){
  });
 }
 function addNorthernEuropeLeagues(w){
- const countries=['Denmark','Finland','Iceland','Norway','Sweden','Estonia','Latvia','Lithuania','England','Scotland','Wales','Northern Ireland','Ireland','Germany','France','Netherlands','Belgium','Luxembourg','Switzerland','Austria','Poland','Czechia','Slovakia','Hungary','Spain','Portugal','Italy','Greece','Croatia','Serbia','Slovenia','Bosnia and Herzegovina','Montenegro','Albania'];
+ const countries=['Denmark','Finland','Iceland','Norway','Sweden','Estonia','Latvia','Lithuania','England','Scotland','Wales','Northern Ireland','Ireland','Germany','France','Netherlands','Belgium','Luxembourg','Switzerland','Austria','Poland','Czechia','Slovakia','Hungary','Spain','Portugal','Italy','Greece','Croatia','Serbia','Slovenia','Bosnia and Herzegovina','Montenegro','Albania','Romania','Bulgaria','Ukraine','Moldova','Belarus','North Macedonia','Cyprus'];
  countries.forEach(country=>{
   if(country==='England'){addEnglishDivisions(w);return;}
   const key=country+'|'+country;
