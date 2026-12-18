@@ -457,7 +457,7 @@ upgradeFootballResults();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(world));$('lastSaved').textContent='Saved on this device · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){$('lastSaved').textContent='Browser storage unavailable. This prototype cannot save on this device.';}}
 function selectedKey(){return $('country').value+'|'+$('region').value;}
 function league(){return world.leagues[selectedKey()]||[];}
-function tableFor(key,sp){const clubs=world.leagues[key]||[];const rows=world.standings[key][sp];return rows.map(row=>({...row,club:clubs.find(c=>c.id===row.id)})).sort((a,b)=>b.pts-a.pts||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.club.name.localeCompare(b.club.name));}
+function tableFor(key,sp){const clubs=world.leagues[key]||[];const rows=world.standings?.[key]?.[sp]||[];return rows.map(row=>({...row,club:clubs.find(c=>c.id===row.id)})).filter(row=>row.club).sort((a,b)=>b.pts-a.pts||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.club.name.localeCompare(b.club.name));}
 function matchPairings(clubs,round){
  const list=clubs.slice();if(list.length%2)list.push(null);const n=list.length,pairs=[];
  for(let i=0;i<n/2;i++){let a=list[i],b=list[n-1-i];if(a&&b)pairs.push(round%2?[b,a]:[a,b]);}
@@ -654,7 +654,11 @@ function catchUp(){
  if(elapsed>0){const steps=Math.min(elapsed,63);for(let i=0;i<steps;i++)simulateRound();world.lastCycleAt=now;save();}
 }
 function updateRegions(){
- const country=$('country').value,sel=$('region');const choices=country==='Australia'?[...regions,'National Championship']:country==='England'?['Division 1','Division 2','Division 3']:[country];sel.innerHTML=choices.map(r=>'<option value="'+r+'">'+(r==='National Championship'?'Australian National Championship':r==='New Zealand'?'New Zealand National League':country==='England'?'English '+r:r+' Domestic League')+'</option>').join('');
+ const country=$('country').value,sel=$('region'),previous=sel.value;
+ const choices=Object.keys(world.leagues||{}).filter(key=>key.startsWith(country+'|')).map(key=>key.slice(country.length+1));
+ const ordered=country==='Australia'?[...regions.filter(r=>choices.includes(r)),'National Championship'].filter(r=>choices.includes(r)):country==='England'?['Division 1','Division 2','Division 3'].filter(r=>choices.includes(r)):choices;
+ sel.innerHTML=ordered.map(r=>'<option value="'+r+'">'+(r==='National Championship'?'Australian National Championship':r==='New Zealand'?'New Zealand National League':country==='England'?'English '+r:r+' Domestic League')+'</option>').join('');
+ if(ordered.includes(previous))sel.value=previous;
  $('regionLabel').textContent=country==='Australia'?'Competition':'Domestic league';
 }
 function renderTable(){
