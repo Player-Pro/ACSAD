@@ -434,7 +434,8 @@ function buildClubs(country,region){
  const places=cities[region]||cities['New Zealand'];
  const codes={'Australia':'AU','New Zealand':'NZ','Denmark':'DK','Finland':'FI','Iceland':'IS','Norway':'NO','Sweden':'SE','Estonia':'EE','Latvia':'LV','Lithuania':'LT','Germany':'GER','France':'FRA','Netherlands':'NED','Belgium':'BEL','Luxembourg':'LUX','Switzerland':'SUI','Austria':'AUT','Poland':'POL','Czechia':'CZE','Slovakia':'SVK','Hungary':'HUN','Spain':'ESP','Portugal':'POR','Italy':'ITA','Greece':'GRE','Croatia':'CRO','Serbia':'SRB','Slovenia':'SLO','Bosnia and Herzegovina':'BIH','Montenegro':'MNE','Albania':'ALB','Romania':'ROU','Bulgaria':'BUL','Ukraine':'UKR','Moldova':'MDA','Belarus':'BLR','North Macedonia':'MKD','Cyprus':'CYP','Malta':'MLT','Andorra':'AND','San Marino':'SMR','Liechtenstein':'LIE','England':'ENG','Scotland':'SCO','Wales':'WAL','Northern Ireland':'NIR','Ireland':'IRL','Japan':'JPN','South Korea':'KOR','China':'CHN','Mongolia':'MNG','North Korea':'PRK','Indonesia':'IDN','Thailand':'THA','Vietnam':'VIE','Malaysia':'MAS','Singapore':'SGP','Philippines':'PHI','Myanmar':'MYA','Cambodia':'CAM','Laos':'LAO','Brunei':'BRU','Timor-Leste':'TLS','India':'IND','Pakistan':'PAK','Bangladesh':'BAN','Sri Lanka':'SRI','Nepal':'NEP','Bhutan':'BHU','Maldives':'MDV','Saudi Arabia':'KSA','Iran':'IRN','Iraq':'IRQ','United Arab Emirates':'UAE','Qatar':'QAT','Jordan':'JOR','Lebanon':'LBN','Syria':'SYR','Palestine':'PLE','Kuwait':'KUW','Bahrain':'BHR','Oman':'OMA','Yemen':'YEM','Algeria':'ALG','Egypt':'EGY','Libya':'LBY','Morocco':'MAR','Tunisia':'TUN','Angola':'ANG','Botswana':'BOT','Eswatini':'SWZ','Lesotho':'LES','Malawi':'MAW','Mozambique':'MOZ','Namibia':'NAM','South Africa':'RSA','Zambia':'ZAM','Zimbabwe':'ZIM'};
  const code=codes[country]||country.slice(0,3).toUpperCase();
- return places.map((city,i)=>{const id=code+'-'+i;return {id,country,name:country==='Scotland'&&city==='Perth'?'Perth Highlanders':city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:clubSportRatings(country,id)};});
+ const regionCodes={'Western Australia':'WA','New South Wales + ACT':'NSW','Victoria':'VIC','Queensland':'QLD','South Australia':'SA','Tasmania':'TAS','Northern Territory':'NT'};
+ return places.map((city,i)=>{const id=country==='Australia'?'AU-'+(regionCodes[region]||'AUS')+'-'+i:code+'-'+i;return {id,country,name:country==='Scotland'&&city==='Perth'?'Perth Highlanders':city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:clubSportRatings(country,id)};});
 }
 function makeSquad(club,sp){
  const positions=roles[sp],rng=rand(hash(club.id+sp+'roster'));
@@ -632,11 +633,51 @@ function repairLeagueTables(w){
   });
  });
 }
+function repairAustralianClubIds(w){
+ const australianKeys=Object.keys(w.leagues||{}).filter(key=>key.startsWith('Australia|'));
+ const seen=new Set(),changes=[];
+ australianKeys.forEach(key=>{
+  const clubs=w.leagues[key]||[],region=key.slice('Australia|'.length);
+  const code=region==='National Championship'?'NAT':({'Western Australia':'WA','New South Wales + ACT':'NSW','Victoria':'VIC','Queensland':'QLD','South Australia':'SA','Tasmania':'TAS','Northern Territory':'NT'}[region]||'AUS');
+  clubs.forEach((club,index)=>{
+   const oldId=club.id;
+   if(seen.has(oldId)||!/^AU-/.test(oldId)){
+    const newId='AU-'+code+'-'+index;
+    changes.push({key,club,oldId,newId,index});
+    club.id=newId;
+   }
+   seen.add(club.id);
+  });
+  const changed=changes.filter(x=>x.key===key);
+  if(changed.length){
+   const rowsBySport=w.standings[key]||{};
+   sports.forEach(sp=>{
+    const rows=rowsBySport[sp]||[];
+    rows.forEach((row,index)=>{
+     const club=clubs[index];
+     if(club&&row.id!==club.id)row.id=club.id;
+    });
+   });
+  }
+ });
+ if(changes.length){
+  // Historical Australian squads shared IDs across states, so rebuild those
+  // squads under the now-unique club IDs instead of carrying mismatched rosters.
+  const oldIds=new Set(changes.map(x=>x.oldId));
+  oldIds.forEach(id=>{delete w.squads[id];});
+  changes.forEach(({club})=>{
+   w.squads[club.id]={};
+   sports.forEach(sp=>{w.squads[club.id][sp]=makeSquad(club,sp);});
+  });
+ }
+ return changes.length;
+}
 function load(){
  let w=null;
  try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1)w=raw;}catch(e){}
  if(!w)w=freshWorld();
  w.leagues=w.leagues||{};w.standings=w.standings||{};w.squads=w.squads||{};w.results=Array.isArray(w.results)?w.results:[];w.history=Array.isArray(w.history)?w.history:[];
+ repairAustralianClubIds(w);
  repairLeagueTables(w);
  addNationalCompetition(w);
  addNorthernEuropeLeagues(w);
