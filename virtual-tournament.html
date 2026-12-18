@@ -391,6 +391,7 @@ function addNationalCompetition(w){
  });
 }
 function addNorthernEuropeLeagues(w){
+ w.leagues=w.leagues||{};w.standings=w.standings||{};w.squads=w.squads||{};
  const countries=['Denmark','Finland','Iceland','Norway','Sweden','Estonia','Latvia','Lithuania','England','Scotland','Wales','Northern Ireland','Ireland','Germany','France','Netherlands','Belgium','Luxembourg','Switzerland','Austria','Poland','Czechia','Slovakia','Hungary','Spain','Portugal','Italy','Greece','Croatia','Serbia','Slovenia','Bosnia and Herzegovina','Montenegro','Albania','Romania','Bulgaria','Ukraine','Moldova','Belarus','North Macedonia','Cyprus','Malta','Andorra','San Marino','Liechtenstein'];
  countries.forEach(country=>{
   if(country==='England'){addEnglishDivisions(w);return;}
