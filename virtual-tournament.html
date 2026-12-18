@@ -76,7 +76,7 @@ body{background:radial-gradient(circle at 85% 0%,#173657 0,transparent 34%),var(
 <aside class="vt-panel vt-sidebar">
 <span class="vt-tag">WORLD EXPLORER</span>
 <label class="vt-label" for="country">Country</label>
-<select class="vt-select" id="country"><option value="Australia">Australia</option><option value="New Zealand">New Zealand</option><option value="Denmark">Denmark</option><option value="Finland">Finland</option><option value="Iceland">Iceland</option><option value="Norway">Norway</option><option value="Sweden">Sweden</option><option value="Estonia">Estonia</option><option value="Latvia">Latvia</option><option value="Lithuania">Lithuania</option><option value="England">England</option><option value="Scotland">Scotland</option><option value="Wales">Wales</option><option value="Northern Ireland">Northern Ireland</option><option value="Ireland">Ireland</option><option value="Germany">Germany</option><option value="France">France</option><option value="Netherlands">Netherlands</option><option value="Belgium">Belgium</option><option value="Luxembourg">Luxembourg</option><option value="Switzerland">Switzerland</option><option value="Austria">Austria</option><option value="Poland">Poland</option><option value="Czechia">Czechia</option><option value="Slovakia">Slovakia</option><option value="Hungary">Hungary</option><option value="Spain">Spain</option><option value="Portugal">Portugal</option><option value="Italy">Italy</option><option value="Greece">Greece</option><option value="Croatia">Croatia</option><option value="Serbia">Serbia</option><option value="Slovenia">Slovenia</option><option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option><option value="Montenegro">Montenegro</option><option value="Albania">Albania</option><option value="Romania">Romania</option><option value="Bulgaria">Bulgaria</option><option value="Ukraine">Ukraine</option><option value="Moldova">Moldova</option><option value="Belarus">Belarus</option><option value="North Macedonia">North Macedonia</option><option value="Cyprus">Cyprus</option><option value="Malta">Malta</option><option value="Andorra">Andorra</option><option value="San Marino">San Marino</option><option value="Liechtenstein">Liechtenstein</option><option value="Japan">Japan</option><option value="South Korea">South Korea</option><option value="China">China</option><option value="Mongolia">Mongolia</option><option value="North Korea">North Korea</option></select>
+<select class="vt-select" id="country"><option value="Australia">Australia</option><option value="New Zealand">New Zealand</option><option value="Denmark">Denmark</option><option value="Finland">Finland</option><option value="Iceland">Iceland</option><option value="Norway">Norway</option><option value="Sweden">Sweden</option><option value="Estonia">Estonia</option><option value="Latvia">Latvia</option><option value="Lithuania">Lithuania</option><option value="England">England</option><option value="Scotland">Scotland</option><option value="Wales">Wales</option><option value="Northern Ireland">Northern Ireland</option><option value="Ireland">Ireland</option><option value="Germany">Germany</option><option value="France">France</option><option value="Netherlands">Netherlands</option><option value="Belgium">Belgium</option><option value="Luxembourg">Luxembourg</option><option value="Switzerland">Switzerland</option><option value="Austria">Austria</option><option value="Poland">Poland</option><option value="Czechia">Czechia</option><option value="Slovakia">Slovakia</option><option value="Hungary">Hungary</option><option value="Spain">Spain</option><option value="Portugal">Portugal</option><option value="Italy">Italy</option><option value="Greece">Greece</option><option value="Croatia">Croatia</option><option value="Serbia">Serbia</option><option value="Slovenia">Slovenia</option><option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option><option value="Montenegro">Montenegro</option><option value="Albania">Albania</option><option value="Romania">Romania</option><option value="Bulgaria">Bulgaria</option><option value="Ukraine">Ukraine</option><option value="Moldova">Moldova</option><option value="Belarus">Belarus</option><option value="North Macedonia">North Macedonia</option><option value="Cyprus">Cyprus</option><option value="Malta">Malta</option><option value="Andorra">Andorra</option><option value="San Marino">San Marino</option><option value="Liechtenstein">Liechtenstein</option><option value="Japan">Japan</option><option value="South Korea">South Korea</option><option value="China">China</option><option value="Mongolia">Mongolia</option><option value="North Korea">North Korea</option><option value="Indonesia">Indonesia</option><option value="Thailand">Thailand</option><option value="Vietnam">Vietnam</option><option value="Malaysia">Malaysia</option><option value="Singapore">Singapore</option><option value="Philippines">Philippines</option><option value="Myanmar">Myanmar</option><option value="Cambodia">Cambodia</option><option value="Laos">Laos</option><option value="Brunei">Brunei</option><option value="Timor-Leste">Timor-Leste</option></select>
 <label class="vt-label" for="region" id="regionLabel">State / territory</label>
 <select class="vt-select" id="region"></select>
 <label class="vt-label" for="sport">Sport</label>
@@ -155,7 +155,18 @@ const cities={
 'South Korea':['Seoul','Busan','Incheon','Daegu','Daejeon','Gwangju','Suwon','Ulsan','Changwon','Jeonju'],
 'China':['Beijing','Shanghai','Guangzhou','Shenzhen','Chengdu','Wuhan','Hangzhou','Nanjing','Tianjin','Chongqing'],
 'Mongolia':['Ulaanbaatar','Erdenet','Darkhan','Choibalsan','Mörön','Ölgii','Bayankhongor','Arvaikheer','Sainshand','Dalanzadgad'],
-'North Korea':['Pyongyang','Hamhung','Chongjin','Nampo','Wonsan','Sinuiju','Tanchon','Kaesong','Sariwon','Haeju'], 
+'North Korea':['Pyongyang','Hamhung','Chongjin','Nampo','Wonsan','Sinuiju','Tanchon','Kaesong','Sariwon','Haeju'],
+'Indonesia':['Jakarta','Surabaya','Bandung','Medan','Semarang','Makassar','Palembang','Denpasar','Yogyakarta','Balikpapan'],
+'Thailand':['Bangkok','Chiang Mai','Phuket','Pattaya','Khon Kaen','Nakhon Ratchasima','Udon Thani','Hat Yai','Chonburi','Rayong'],
+'Vietnam':['Hanoi','Ho Chi Minh City','Da Nang','Hai Phong','Can Tho','Hue','Nha Trang','Vinh','Quy Nhon','Buon Ma Thuot'],
+'Malaysia':['Kuala Lumpur','George Town','Johor Bahru','Kota Kinabalu','Kuching','Ipoh','Shah Alam','Malacca City','Kuantan','Kota Bharu'],
+'Singapore':['Central Area','Jurong East','Tampines','Woodlands','Bedok','Hougang','Sengkang','Queenstown','Clementi','Punggol'],
+'Philippines':['Manila','Quezon City','Cebu City','Davao City','Zamboanga City','Iloilo City','Bacolod','Cagayan de Oro','Baguio','General Santos'],
+'Myanmar':['Yangon','Mandalay','Naypyidaw','Mawlamyine','Bago','Pathein','Monywa','Taunggyi','Meiktila','Myitkyina'],
+'Cambodia':['Phnom Penh','Siem Reap','Battambang','Sihanoukville','Kampong Cham','Poipet','Ta Khmau','Kampot','Pursat','Kratie'],
+'Laos':['Vientiane','Luang Prabang','Pakse','Savannakhet','Thakhek','Xam Neua','Phonsavan','Muang Xay','Bokeo','Attapeu'],
+'Brunei':['Bandar Seri Begawan','Kuala Belait','Seria','Tutong','Bangar','Muara','Mentiri','Rimba','Jerudong','Lumut'],
+'Timor-Leste':['Dili','Baucau','Maliana','Suai','Liquiçá','Aileu','Ainaro','Lospalos','Same','Viqueque'], 
 'England':['London','Manchester','Birmingham','Liverpool','Leeds','Newcastle','Bristol','Nottingham','Sheffield','Leicester','Coventry','Bradford','Southampton','Portsmouth','Brighton','Derby','Wolverhampton','Stoke-on-Trent','Plymouth','Sunderland','Reading','Hull','Middlesbrough','Blackpool','Bolton','Preston','Swindon','Oxford','Cambridge','Norwich','Exeter','Luton','Peterborough','York','Chester','Canterbury','Worcester','Gloucester','Ipswich','Barnsley','Doncaster','Rotherham','Wakefield','Huddersfield','Blackburn','Burnley','Grimsby','Chelmsford'],
 'Scotland':['Glasgow','Edinburgh','Aberdeen','Dundee','Inverness','Paisley','Perth','Stirling'],
 'Wales':['Cardiff','Swansea','Newport','Wrexham','Barry','Bridgend','Llanelli','Cwmbran'],
@@ -210,7 +221,19 @@ const nativeNamePools={
 'South Korea':[['Min-jun','Seo-jun','Do-yun','Ji-ho','Ha-jun','Seo-yeon','Ji-woo','Ha-eun','Su-bin','Min-seo','Yu-jun','Ye-jun'],['Kim','Lee','Park','Choi','Jung','Kang','Cho','Yoon','Jang','Lim']],
 'China':[['Wei','Jun','Ming','Hao','Chen','Yuxin','Xinyi','Yuting','Jing','Yue','Zihan','Tian'],['Wang','Li','Zhang','Liu','Chen','Yang','Huang','Zhao','Wu','Zhou']],
 'Mongolia':[['Temuulen','Anar','Bilguun','Munkh','Tengis','Nomin','Ariun','Enkhjin','Maral','Solongo','Bataa','Orgil'],['Bold','Batbayar','Ganbold','Erdenebat','Tseren','Enkhbayar','Munkhbat','Altangerel','Purev','Dorj']],
-'North Korea':[['Chol','Jun-ho','Kwang-il','Song','Yong-chol','Hyang','Ok-hee','Mi-sun','Sun-hee','Hye-rim','Jong-su','Myong'],['Kim','Ri','Pak','Choe','Kang','Jang','Han','Jo','Yun','Hwang']]
+'North Korea':[['Chol','Jun-ho','Kwang-il','Song','Yong-chol','Hyang','Ok-hee','Mi-sun','Sun-hee','Hye-rim','Jong-su','Myong'],['Kim','Ri','Pak','Choe','Kang','Jang','Han','Jo','Yun','Hwang']],
+
+'Indonesia':[['Muhammad','Ahmad','Rizky','Dimas','Aditya','Putri','Siti','Ayu','Dewi','Nadia','Fajar','Rafi'],['Wijaya','Santoso','Saputra','Hidayat','Pratama','Setiawan','Kurniawan','Permana','Siregar','Putra']],
+'Thailand':[['Nattawut','Thanawat','Krit','Pongsakorn','Phuwin','Pimchanok','Siriporn','Kanyarat','Nicha','Sasithorn','Chaiwat','Anan'],['Saetang','Srisai','Sukhum','Chaiyaporn','Wongsa','Kittisak','Boonmee','Rattanakorn','Suwan','Phrom']],
+'Vietnam':[['Minh','Anh','Duc','Quang','Huy','Linh','Trang','Thao','Ngoc','Phuong','Tuan','Khanh'],['Nguyen','Tran','Le','Pham','Hoang','Phan','Vu','Dang','Bui','Do']],
+'Malaysia':[['Muhammad','Amir','Aiman','Haziq','Firdaus','Nur','Aisyah','Siti','Farah','Amira','Wei Jian','Mei Ling'],['Abdullah','Ismail','Rahman','Hassan','Tan','Lim','Wong','Lee','Ong','Chong']],
+'Singapore':[['Wei Jie','Jun Kai','Ethan','Darren','Arjun','Aarav','Hafiz','Amirul','Jia Min','Chloe','Aisha','Nurul'],['Tan','Lim','Lee','Ng','Wong','Goh','Kumar','Singh','Abdullah','Ong']],
+'Philippines':[['Juan','Miguel','Gabriel','Jose','Angelo','Maria','Angela','Sofia','Andrea','Nicole','Rafael','Paolo'],['Santos','Reyes','Cruz','Garcia','Mendoza','Ramos','Bautista','Flores','Gonzales','Aquino']],
+'Myanmar':[['Aung','Kyaw','Min','Zaw','Thant','Thiri','Hnin','Su','May','Ei','Nay','Pyae'],['Aung','Hlaing','Kyaw','Win','Oo','Tun','Myint','Thein','Zin','Htut']],
+'Cambodia':[['Dara','Sokha','Vannak','Borey','Rith','Sreymom','Sophea','Bopha','Malis','Chenda','Piseth','Ravy'],['Sok','Chan','Kim','Heng','Lim','Chea','Kong','Sin','Phan','Mao']],
+'Laos':[['Kham','Bounmy','Anousone','Thavone','Phout','Kanya','Noy','Vilay','Sengdao','Maly','Somphone','Ketsana'],['Phommasone','Sihalath','Vongphachanh','Keobounphanh','Sisoulath','Phanthavong','Xayavong','Bounthavy','Inthavong','Souvannakhily']],
+'Brunei':[['Haziq','Aiman','Faris','Amirul','Danish','Nurul','Aisyah','Dayang','Siti','Hannah','Izzat','Hakim'],['Haji','Abdullah','Ahmad','Bakar','Ismail','Yusof','Rahman','Ali','Hamid','Salleh']],
+'Timor-Leste':[['João','José','Domingos','Mateus','Francisco','Maria','Ana','Lidia','Isabel','Rosa','Paulo','Manuel'],[' da Costa','Soares','Guterres','Freitas','Pereira','Martins','Lopes','Ximenes','Amaral','Borges']]
 };
 function playerNameFor(country,id){
  const pool=nativeNamePools[country];
@@ -278,7 +301,18 @@ const countrySportStrength={
  'South Korea':{Football:86,Basketball:83,Handball:81,Cricket:35},
  'China':{Football:76,Basketball:89,Handball:78,Cricket:38},
  'Mongolia':{Football:60,Basketball:58,Handball:61,Cricket:25},
- 'North Korea':{Football:73,Basketball:60,Handball:65,Cricket:22}
+ 'North Korea':{Football:73,Basketball:60,Handball:65,Cricket:22},
+ 'Indonesia':{Football:78,Basketball:68,Handball:58,Cricket:35},
+ 'Thailand':{Football:77,Basketball:66,Handball:59,Cricket:34},
+ 'Vietnam':{Football:79,Basketball:64,Handball:57,Cricket:30},
+ 'Malaysia':{Football:74,Basketball:67,Handball:57,Cricket:39},
+ 'Singapore':{Football:70,Basketball:69,Handball:62,Cricket:43},
+ 'Philippines':{Football:68,Basketball:91,Handball:55,Cricket:28},
+ 'Myanmar':{Football:65,Basketball:61,Handball:53,Cricket:45},
+ 'Cambodia':{Football:61,Basketball:58,Handball:50,Cricket:28},
+ 'Laos':{Football:57,Basketball:55,Handball:48,Cricket:25},
+ 'Brunei':{Football:55,Basketball:54,Handball:49,Cricket:32},
+ 'Timor-Leste':{Football:52,Basketball:50,Handball:45,Cricket:22}
 };
 function clubSportRatings(country,clubId){
  const strengths=countrySportStrength[country]||{Football:65,Basketball:65,Handball:65,Cricket:55};
@@ -293,7 +327,7 @@ function applyCountryRatings(w){
 const rand=(seed)=>{let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
 function buildClubs(country,region){
  const places=cities[region]||cities['New Zealand'];
- const codes={'Australia':'AU','New Zealand':'NZ','Denmark':'DK','Finland':'FI','Iceland':'IS','Norway':'NO','Sweden':'SE','Estonia':'EE','Latvia':'LV','Lithuania':'LT','Germany':'GER','France':'FRA','Netherlands':'NED','Belgium':'BEL','Luxembourg':'LUX','Switzerland':'SUI','Austria':'AUT','Poland':'POL','Czechia':'CZE','Slovakia':'SVK','Hungary':'HUN','Spain':'ESP','Portugal':'POR','Italy':'ITA','Greece':'GRE','Croatia':'CRO','Serbia':'SRB','Slovenia':'SLO','Bosnia and Herzegovina':'BIH','Montenegro':'MNE','Albania':'ALB','Romania':'ROU','Bulgaria':'BUL','Ukraine':'UKR','Moldova':'MDA','Belarus':'BLR','North Macedonia':'MKD','Cyprus':'CYP','Malta':'MLT','Andorra':'AND','San Marino':'SMR','Liechtenstein':'LIE','England':'ENG','Scotland':'SCO','Wales':'WAL','Northern Ireland':'NIR','Ireland':'IRL','Japan':'JPN','South Korea':'KOR','China':'CHN','Mongolia':'MNG','North Korea':'PRK'};
+ const codes={'Australia':'AU','New Zealand':'NZ','Denmark':'DK','Finland':'FI','Iceland':'IS','Norway':'NO','Sweden':'SE','Estonia':'EE','Latvia':'LV','Lithuania':'LT','Germany':'GER','France':'FRA','Netherlands':'NED','Belgium':'BEL','Luxembourg':'LUX','Switzerland':'SUI','Austria':'AUT','Poland':'POL','Czechia':'CZE','Slovakia':'SVK','Hungary':'HUN','Spain':'ESP','Portugal':'POR','Italy':'ITA','Greece':'GRE','Croatia':'CRO','Serbia':'SRB','Slovenia':'SLO','Bosnia and Herzegovina':'BIH','Montenegro':'MNE','Albania':'ALB','Romania':'ROU','Bulgaria':'BUL','Ukraine':'UKR','Moldova':'MDA','Belarus':'BLR','North Macedonia':'MKD','Cyprus':'CYP','Malta':'MLT','Andorra':'AND','San Marino':'SMR','Liechtenstein':'LIE','England':'ENG','Scotland':'SCO','Wales':'WAL','Northern Ireland':'NIR','Ireland':'IRL','Japan':'JPN','South Korea':'KOR','China':'CHN','Mongolia':'MNG','North Korea':'PRK','Indonesia':'IDN','Thailand':'THA','Vietnam':'VIE','Malaysia':'MAS','Singapore':'SGP','Philippines':'PHI','Myanmar':'MYA','Cambodia':'CAM','Laos':'LAO','Brunei':'BRU','Timor-Leste':'TLS'};
  const code=codes[country]||country.slice(0,3).toUpperCase();
  return places.map((city,i)=>{const id=code+'-'+i;return {id,country,name:country==='Scotland'&&city==='Perth'?'Perth Highlanders':city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:clubSportRatings(country,id)};});
 }
@@ -408,7 +442,7 @@ function addNationalCompetition(w){
 }
 function addNorthernEuropeLeagues(w){
  w.leagues=w.leagues||{};w.standings=w.standings||{};w.squads=w.squads||{};
- const countries=['Denmark','Finland','Iceland','Norway','Sweden','Estonia','Latvia','Lithuania','England','Scotland','Wales','Northern Ireland','Ireland','Germany','France','Netherlands','Belgium','Luxembourg','Switzerland','Austria','Poland','Czechia','Slovakia','Hungary','Spain','Portugal','Italy','Greece','Croatia','Serbia','Slovenia','Bosnia and Herzegovina','Montenegro','Albania','Romania','Bulgaria','Ukraine','Moldova','Belarus','North Macedonia','Cyprus','Malta','Andorra','San Marino','Liechtenstein','Japan','South Korea','China','Mongolia','North Korea'];
+ const countries=['Denmark','Finland','Iceland','Norway','Sweden','Estonia','Latvia','Lithuania','England','Scotland','Wales','Northern Ireland','Ireland','Germany','France','Netherlands','Belgium','Luxembourg','Switzerland','Austria','Poland','Czechia','Slovakia','Hungary','Spain','Portugal','Italy','Greece','Croatia','Serbia','Slovenia','Bosnia and Herzegovina','Montenegro','Albania','Romania','Bulgaria','Ukraine','Moldova','Belarus','North Macedonia','Cyprus','Malta','Andorra','San Marino','Liechtenstein','Japan','South Korea','China','Mongolia','North Korea','Indonesia','Thailand','Vietnam','Malaysia','Singapore','Philippines','Myanmar','Cambodia','Laos','Brunei','Timor-Leste'];
  countries.forEach(country=>{
   if(country==='England'){addEnglishDivisions(w);return;}
   const key=country+'|'+country;
