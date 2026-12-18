@@ -146,8 +146,42 @@ const cities={
 'Ireland':['Dublin','Cork','Limerick','Galway','Waterford','Drogheda','Dundalk','Sligo']
 };
 const suffixes=['Sporting Club','Athletic','United','City','Rovers','Olympic','Wanderers','District'];
+// Nationality-specific name pools. English-speaking UK nations, Australia and New Zealand
+// deliberately retain the existing shared English-language name pool.
 const firstNames=['Noah','Oliver','Jack','Leo','Liam','Lucas','Henry','Mason','Ethan','Hugo','Aria','Isla','Mia','Amelia','Charlotte','Ella','Ava','Zara','Ruby','Sofia','Kai','Finn','Oscar','Max','Theo','Jasper','Riley','Harper','Willow','Evie','Luca','Mila'];
 const lastNames=['Mitchell','Carter','Wilson','Thompson','Walker','Martin','Anderson','Taylor','Robinson','Harris','Campbell','Bennett','Parker','Cooper','Murphy','Collins','Ward','Brooks','Reed','Foster','Morgan','Hayes','Kelly','Price','Bell','Gray','Turner','Bailey','Ross','James'];
+const nationalNamePools={
+ 'Denmark':[['Freja','William','Ida','Alma','Oscar','Noah','Ella','Emil','Clara','Oliver','Aksel','Agnes','Carl','Sofia','August','Maja','Elias','Luna','Malthe','Karla'],['Nielsen','Jensen','Hansen','Pedersen','Andersen','Christensen','Larsen','Sørensen','Rasmussen','Jørgensen','Petersen','Madsen','Kristensen','Olsen','Thomsen','Poulsen','Johansen','Møller','Mortensen','Knudsen']],
+ 'Finland':[['Aino','Eino','Eevi','Onni','Venla','Leo','Aada','Elias','Sofia','Oliver','Helmi','Väinö','Ella','Toivo','Emilia','Aleksi','Linnea','Matias','Iida','Oskari'],['Korhonen','Virtanen','Mäkinen','Nieminen','Mäkelä','Hämäläinen','Laine','Heikkinen','Koskinen','Järvinen','Lehtonen','Lehtinen','Saarinen','Salminen','Heinonen','Niemi','Kinnunen','Salo','Turunen','Laitinen']],
+ 'Iceland':[['Aron','Einar','Ólafur','Jón','Björk','Embla','Guðrún','Katrín','Sigríður','Anna','Ísak','Kári','Hekla','Elín','Freyr','Lilja','Ásta','Magnús','Rósa','Viktor'],['Jónsson','Jónsdóttir','Sigurðsson','Sigurðardóttir','Guðmundsson','Guðmundsdóttir','Ólafsson','Ólafsdóttir','Einarsson','Einarsdóttir','Magnússon','Magnúsdóttir','Björnsson','Björnsdóttir','Kristjánsson','Kristjánsdóttir']],
+ 'Norway':[['Nora','Jakob','Emma','Lucas','Ella','Emil','Olivia','Noah','Sofie','William','Leah','Oliver','Isak','Maja','Aksel','Thea','Filip','Ingrid','Henrik','Astrid'],['Hansen','Johansen','Olsen','Larsen','Andersen','Pedersen','Nilsen','Kristiansen','Jensen','Karlsen','Johnsen','Pettersen','Eriksen','Berg','Haugen','Hagen','Johannessen','Andreassen','Lund','Solberg']],
+ 'Sweden':[['Alice','William','Maja','Liam','Elsa','Noah','Astrid','Hugo','Vera','Oscar','Alma','Lucas','Ebba','Elias','Freja','Oliver','Saga','Nils','Agnes','Viggo'],['Andersson','Johansson','Karlsson','Nilsson','Eriksson','Larsson','Olsson','Persson','Svensson','Gustafsson','Pettersson','Jonsson','Jansson','Hansson','Bengtsson','Lindberg','Jakobsson','Magnusson','Lindström','Olofsson']],
+ 'Estonia':[['Markus','Robin','Oliver','Rasmus','Martin','Marta','Sofia','Anna','Laura','Emma','Kertu','Karl','Kristjan','Andreas','Grete','Liisa','Johanna','Sander','Kaur','Mihkel'],['Tamm','Saar','Sepp','Mägi','Kask','Kukk','Rebane','Ilves','Oja','Pärn','Lepik','Raud','Kuusk','Lepp','Koppel','Allik','Kalda','Vaher','Põld','Kruus']],
+ 'Latvia':[['Emīls','Roberts','Markuss','Jānis','Rihards','Artūrs','Anna','Sofia','Emīlija','Marta','Alise','Laura','Kārlis','Rūdolfs','Paula','Elīna','Daniels','Miks','Kristaps','Līva'],['Bērziņš','Kalniņš','Ozoliņš','Jansons','Liepiņš','Krūmiņš','Zariņš','Vītols','Balodis','Eglītis','Pētersons','Lapiņš','Auzins','Kļaviņš','Daugulis','Siliņš','Vilks','Priede','Āboliņš','Strautiņš']],
+ 'Lithuania':[['Lukas','Matas','Nojus','Dominykas','Jonas','Emilija','Liepa','Gabija','Austėja','Ieva','Ąžuolas','Benas','Kajus','Gabrielius','Viltė','Ugnė','Kamilė','Ema','Rokas','Tomas'],['Kazlauskas','Jankauskas','Petrauskas','Stankevičius','Vasiliauskas','Žukauskas','Butkus','Paulauskas','Urbonas','Kavaliauskas','Navickas','Balčiūnas','Žukauskienė','Kučinskas','Rimkus','Savickas','Mikalauskas','Baranauskas']],
+ 'Ireland':[['Jack','James','Conor','Cian','Oisín','Finn','Darragh','Rían','Aoife','Saoirse','Ciara','Niamh','Éabha','Fiadh','Grace','Róisín','Orla','Tadhg','Fionn','Aisling'],['Murphy','Kelly','O’Sullivan','Walsh','Smith','Byrne','Ryan','O’Connor','Doyle','McCarthy','Gallagher','O’Neill','Kennedy','Lynch','Murray','Quinn','Moore','McLoughlin','Carroll','Connolly']],
+ 'Germany':[['Ben','Lukas','Leon','Paul','Finn','Emilia','Mia','Hannah','Emma','Lina','Jonas','Felix','Noah',' Elias','Lena','Clara','Matteo','Maximilian','Luca','Marie'],['Müller','Schmidt','Schneider','Fischer','Weber','Meyer','Wagner','Becker','Schulz','Hoffmann','Schäfer','Koch','Bauer','Richter','Klein','Wolf','Schröder','Neumann','Schwarz','Zimmermann']],
+ 'France':[['Gabriel','Louis','Raphaël','Jules','Arthur','Léo','Adam','Maël','Emma','Jade','Louise','Alice','Chloé','Inès','Lina','Manon','Noah','Hugo','Théo','Nathan'],['Martin','Bernard','Thomas','Petit','Robert','Richard','Durand','Dubois','Moreau','Laurent','Simon','Michel','Lefebvre','Leroy','Roux','David','Bertrand','Morel','Fournier','Girard']],
+ 'Netherlands':[['Daan','Sem','Lucas','Levi','Milan','Finn','Noah','Mees','Emma','Julia','Mila','Sophie','Tess','Nora','Evi','Sara','Luuk','Bram','Lars','Sanne'],['de Jong','Jansen','de Vries','van den Berg','van Dijk','Bakker','Janssen','Visser','Smit','Meijer','de Boer','Mulder','de Groot','Bos','Vos','Peters','Hendriks','van Leeuwen','Dekker','Brouwer']],
+ 'Belgium':[['Noah','Arthur','Liam','Louis','Victor','Jules','Emma','Olivia','Louise','Alice','Mila','Elise','Lucas','Léon','Nathan','Adam','Lina','Camille','Amélie','Marie'],['Peeters','Janssens','Maes','Jacobs','Mertens','Willems','Claes','Goossens','Wouters','De Smet','Dubois','Lambert','Martin','Simon','Leclercq','Dupont','Dumont','Laurent','Vermeulen','Pauwels']],
+ 'Luxembourg':[['Léa','Emma','Lina','Noah','Luca','Gabriel','Mia','Tom','Ben','Louis','Charel','Anne','Marie','Nina','Paul','Max','Jules','Sofia','Elisa','David'],['Schmit','Muller','Weber','Schneider','Hoffmann','Wagner','Bofferding','Meyers','Klein','Reuter','Faber','Scholtes','Krier','Thill','Hansen','Peters','Becker','Schroeder','Moes','Koch']],
+ 'Switzerland':[['Luca','Noah','Leon','Ben','Elias','Mia','Emma','Lina','Lea','Sofia','Léon','Finn','Liam','Nina','Elin','Nico','Jonas','Lara','Anna','David'],['Müller','Meier','Schmid','Keller','Weber','Huber','Schneider','Steiner','Fischer','Gerber','Baumann','Brunner','Zimmermann','Frei','Graf','Rossi','Favre','Morel','Meyer','Bianchi']],
+ 'Austria':[['Anna','Emma','Mia','Lena','Laura','David','Jakob','Maximilian','Felix','Paul','Lukas','Leon','Elias','Moritz','Valentina','Marie','Sophie','Matteo','Simon','Jonas'],['Gruber','Huber','Bauer','Wagner','Müller','Pichler','Steiner','Moser','Mayer','Berger','Hofer','Eder','Fuchs','Leitner','Schmid','Auer','Winkler','Schwarz','Weber','Reiter']],
+ 'Poland':[['Antoni','Jan','Jakub','Aleksander','Franciszek','Szymon','Mikołaj','Zofia','Zuzanna','Hanna','Maja','Julia','Lena','Oliwia','Wiktoria','Kacper','Filip','Mateusz','Wojciech','Tymon'],['Nowak','Kowalski','Wiśniewski','Wójcik','Kowalczyk','Kamiński','Lewandowski','Zieliński','Szymański','Woźniak','Dąbrowski','Kozłowski','Jankowski','Mazur','Kwiatkowski','Krawczyk','Piotrowski','Grabowski','Nowicki','Pawłowski']],
+ 'Czechia':[['Jakub','Jan','Tomáš','Adam','Matyáš','Filip','Vojtěch','Eliška','Anna','Sofie','Tereza','Natálie','Adéla','Karolína','Barbora','Matěj','Ondřej','David','Lukáš','Šimon'],['Novák','Svoboda','Novotný','Dvořák','Černý','Procházka','Kučera','Veselý','Horák','Němec','Marek','Pospíšil','Pokorný','Hájek','Král','Jelínek','Růžička','Beneš','Fiala','Sedláček']],
+ 'Slovakia':[['Jakub','Adam','Samuel','Michal','Tomáš','Filip','Oliver','Ema','Sofia','Nina','Natália','Viktória','Laura','Michaela','Matúš','Lukáš','Martin','Daniel','Dávid','Peter'],['Varga','Kováč','Tóth','Nagy','Baláž','Szabó','Molnár','Horváth','Kollár','Kováčik','Polák','Gajdoš','Bartoš','Hudák','Novák','Blaško','Marek','Šimko','Bielik','Urban']],
+ 'Hungary':[['Bence','Máté','Levente','Dominik','Noel','Ádám','Zsombor','Milán','Hanna','Anna','Luca','Zsófia','Lili','Boglárka','Nóra','Dávid','Balázs','Marcell','Dániel','Péter'],['Nagy','Kovács','Tóth','Szabó','Horváth','Varga','Kiss','Molnár','Németh','Farkas','Balogh','Papp','Lakatos','Takács','Juhász','Mészáros','Oláh','Simon','Rácz','Fekete']],
+ 'Spain':[['Hugo','Martín','Lucas','Mateo','Leo','Daniel','Pablo','Alejandro','Lucía','Sofía','Martina','María','Valeria','Paula','Alba','Carmen','Diego','Adrián','Javier','Iker'],['García','Rodríguez','González','Fernández','López','Martínez','Sánchez','Pérez','Gómez','Martín','Jiménez','Ruiz','Hernández','Díaz','Moreno','Muñoz','Álvarez','Romero','Alonso','Gutiérrez']],
+ 'Portugal':[['Afonso','João','Martim','Francisco','Tomás','Duarte','Miguel','Gabriel','Maria','Leonor','Matilde','Beatriz','Inês','Carolina','Mariana','Santiago','Guilherme','Rafael','Tiago','Diogo'],['Silva','Santos','Ferreira','Pereira','Oliveira','Costa','Rodrigues','Martins','Jesus','Sousa','Fernandes','Gonçalves','Gomes','Lopes','Marques','Alves','Almeida','Ribeiro','Pinto','Carvalho']],
+ 'Italy':[['Leonardo','Francesco','Alessandro','Lorenzo','Mattia','Andrea','Gabriele','Riccardo','Tommaso','Sofia','Aurora','Giulia','Ginevra','Vittoria','Beatrice','Alice','Luca','Edoardo','Matteo','Niccolò'],['Rossi','Russo','Ferrari','Esposito','Bianchi','Romano','Colombo','Ricci','Marino','Greco','Bruno','Gallo','Conti','De Luca','Mancini','Costa','Giordano','Rizzo','Lombardi','Moretti']],
+ 'Greece':[['Giorgos','Dimitris','Nikos','Konstantinos','Ioannis','Alexandros','Panagiotis','Christos','Maria','Eleni','Katerina','Sofia','Dimitra','Anastasia','Vasiliki','Aikaterini','Petros','Andreas','Stavros','Theodoros'],['Papadopoulos','Pappas','Papageorgiou','Papas','Vlachos','Nikolaidis','Oikonomou','Karagiannis','Mavridis','Dimitriou','Georgiou','Antoniou','Ioannou','Vasileiou','Kostas','Stavropoulos','Petrou','Theodorou','Alexiou','Christou']],
+ 'Croatia':[['Luka','Ivan','Marko','Petar','Josip','Filip','Mateo','Ante','Jakov','Niko','Mia','Lucija','Ema','Nika','Petra','Ana','Sara','Iva','Karlo','Lovro'],['Horvat','Kovačević','Babić','Marić','Jurić','Novak','Kovačić','Knežević','Vuković','Matić','Marković','Tomić','Pavić','Božić','Blažević','Grgić','Šarić','Perić','Radić','Filipović']],
+ 'Serbia':[['Luka','Stefan','Nikola','Lazar','Vuk','Filip','Aleksa','Miloš','Uroš','Dušan','Jovana','Milica','Teodora','Anastasija','Sara','Sofija','Mina','Andrej','Nemanja','Marko'],['Jovanović','Petrović','Nikolić','Marković','Đorđević','Stojanović','Ilić','Pavlović','Milošević','Stanković','Popović','Živković','Đukić','Simić','Todorović','Lukić','Ristić','Kostić','Mitić','Vasić']],
+ 'Slovenia':[['Luka','Jakob','Filip','Nik','Mark','Jan','Žan','Nejc','Matic','Ema','Zala','Mia','Lana','Nika','Eva','Lara','Julija','Tjaša','Anže','Vid'],['Novak','Horvat','Kovačič','Krajnc','Zupančič','Potočnik','Mlakar','Kos','Vidmar','Golob','Turk','Kovač','Božič','Kralj','Petek','Žagar','Oblak','Bizjak','Zupan','Pavlič']],
+ 'Bosnia and Herzegovina':[['Amar','Haris','Tarik','Adin','Dino','Kerim','Emir','Benjamin','Emin','Luka','Amina','Lejla','Sara','Emina','Hana','Ajla','Una','Džan','Nedim','Faruk'],['Hodžić','Hadžić','Kovačević','Marković','Babić','Petrović','Jukić','Delić','Ibrahimović','Musić','Halilović','Muratović','Tomić','Karić','Mehić','Smajić','Đurić','Pavlović','Čengić','Avdić']],
+ 'Montenegro':[['Luka','Vuk','Nikola','Petar','Andrija','Pavle','Lazar','Stefan','Miloš','Filip','Milica','Jovana','Teodora','Anđela','Sara','Katarina','Mia','Sofija','Vasilije','Bogdan'],['Popović','Jovanović','Vuković','Radović','Kovačević','Nikolić','Marković','Đukanović','Božović','Milošević','Ivanović','Milić','Pejović','Lekić','Knežević','Bulatović','Pavlović','Drašković','Vujović','Lazović']],
+ 'Albania':[['Noel','Amar','Elias','Aron','Jon','Arian','Erion','Klea','Amelia','Sara','Ema','Dea','Lea','Anisa','Elira','Enis','Dion','Kejsi','Rei','Ardit'],['Hoxha','Shehu','Kola','Leka','Dervishi','Prifti','Marku','Gjoni','Meta','Basha','Krasniqi','Berisha','Bytyqi','Gashi','Rama','Doda','Mema','Shala','Maliqi','Islami']]
+};
 const roles={Football:['Goalkeeper','Defender','Defender','Defender','Defender','Midfielder','Midfielder','Midfielder','Midfielder','Forward','Forward','Forward'],Basketball:['Point Guard','Shooting Guard','Shooting Guard','Small Forward','Small Forward','Power Forward','Power Forward','Centre','Centre','Guard','Forward','Forward'],Handball:['Goalkeeper','Left Wing','Right Wing','Left Back','Centre Back','Right Back','Pivot','Wing','Back','Back','Pivot','Goalkeeper'],Cricket:['Batter','Batter','Batter','Batter','Wicketkeeper','All-rounder','All-rounder','All-rounder','Bowler','Bowler','Bowler','Bowler']};
 const metricLabels={Football:'Goals',Basketball:'Points',Handball:'Goals',Cricket:'Runs'};
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
@@ -206,12 +240,12 @@ function buildClubs(country,region){
  const places=cities[region]||cities['New Zealand'];
  const codes={'Australia':'AU','New Zealand':'NZ','Denmark':'DK','Finland':'FI','Iceland':'IS','Norway':'NO','Sweden':'SE','Estonia':'EE','Latvia':'LV','Lithuania':'LT','Germany':'GER','France':'FRA','Netherlands':'NED','Belgium':'BEL','Luxembourg':'LUX','Switzerland':'SUI','Austria':'AUT','Poland':'POL','Czechia':'CZE','Slovakia':'SVK','Hungary':'HUN','Spain':'ESP','Portugal':'POR','Italy':'ITA','Greece':'GRE','Croatia':'CRO','Serbia':'SRB','Slovenia':'SLO','Bosnia and Herzegovina':'BIH','Montenegro':'MNE','Albania':'ALB','England':'ENG','Scotland':'SCO','Wales':'WAL','Northern Ireland':'NIR','Ireland':'IRL'};
  const code=codes[country]||country.slice(0,3).toUpperCase();
- return places.map((city,i)=>{const id=code+'-'+i;return {id,name:country==='Scotland'&&city==='Perth'?'Perth Highlanders':city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:clubSportRatings(country,id)};});
+ return places.map((city,i)=>{const id=code+'-'+i;return {id,country,name:country==='Scotland'&&city==='Perth'?'Perth Highlanders':city+' '+suffixes[(hash(city)%suffixes.length)],city,ratings:clubSportRatings(country,id)};});
 }
 function makeSquad(club,sp){
  const positions=roles[sp],rng=rand(hash(club.id+sp+'roster'));
  return Array.from({length:16},(_,i)=>{
-  const id=club.id+'-'+sp+'-P'+(i+1),first=firstNames[Math.floor(rng()*firstNames.length)],last=lastNames[Math.floor(rng()*lastNames.length)];
+  const id=club.id+'-'+sp+'-P'+(i+1),pool=nationalNamePools[club.country],firstList=pool?pool[0]:firstNames,lastList=pool?pool[1]:lastNames,first=firstList[Math.floor(rng()*firstList.length)],last=lastList[Math.floor(rng()*lastList.length)];
   return {id,name:first+' '+last,clubId:club.id,sport:sp,position:positions[i%positions.length],age:18+Math.floor(rng()*17),overall:55+Math.floor(rng()*39),apps:0,goals:0,assists:0,points:0,rebounds:0,runs:0,wickets:0,saves:0,potm:0,ratingTotal:0,ratingCount:0};
  });
 }
@@ -221,6 +255,24 @@ function ensureSquads(){
   world.squads[club.id]=world.squads[club.id]||{};
   sports.forEach(sp=>{if(!world.squads[club.id][sp])world.squads[club.id][sp]=makeSquad(club,sp);});
  }));
+}
+function applyNationalityNames(w){
+ const exempt=new Set(['Australia','New Zealand','England','Scotland','Wales','Northern Ireland']);
+ const countryByClub={};
+ Object.entries(w.leagues||{}).forEach(([key,clubs])=>{
+  const country=key.split('|')[0];
+  clubs.forEach(club=>{club.country=country;countryByClub[club.id]=country;});
+ });
+ Object.entries(w.squads||{}).forEach(([clubId,bySport])=>{
+  const country=countryByClub[clubId],pool=nationalNamePools[country];
+  if(!pool||exempt.has(country))return;
+  Object.values(bySport||{}).forEach(players=>(players||[]).forEach(player=>{
+   const seed=hash(player.id||clubId+'-'+(player.name||''));
+   const first=pool[0][hash('first-'+seed)%pool[0].length];
+   const last=pool[1][hash('last-'+seed)%pool[1].length];
+   player.name=first+' '+last;
+  }));
+ });
 }
 function distribute(total,players,rng){
  const out=players.map(()=>0);
@@ -384,7 +436,7 @@ function divisionKeysReset(w){
  });
 }
 function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);addNorthernEuropeLeagues(raw);addEnglishDivisions(raw);applyCountryRatings(raw);const scotland=raw.leagues['Scotland|Scotland']||[];scotland.forEach(club=>{if(club.city==='Perth')club.name='Perth Highlanders';});return raw;}}catch(e){}return freshWorld();}
-let world=load(),view='table',selectedMatch=null;ensureSquads();
+let world=load(),view='table',selectedMatch=null;ensureSquads();applyNationalityNames(world);
 function upgradeFootballResults(){
  let changed=false;
  world.results.forEach(match=>{
