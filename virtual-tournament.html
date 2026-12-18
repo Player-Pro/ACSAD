@@ -141,7 +141,7 @@ function distribute(total,players,rng){
  for(let n=0;n<total;n++)out[Math.floor(rng()*players.length)]++;
  return out;
 }
-function updatePlayerMatch(club,opponent,sp,score,opponentScore,rng,cricketInnings=null){
+function updatePlayerMatch(club,opponent,sp,score,opponentScore,rng,cricketInnings=null,basketballStats=null){
  const squad=world.squads[club.id][sp],activeCount=sp==='Basketball'?8:sp==='Cricket'?11:sp==='Handball'?9:11;
  const active=squad.slice().sort(()=>rng()-.5).slice(0,activeCount);
  active.forEach(p=>{p.apps++;p.ratingCount++;p.ratingTotal+=Math.max(4.5,Math.min(10,6.1+(club.ratings[sp]-65)/35+(rng()-.5)*2.2));});
@@ -153,7 +153,8 @@ function updatePlayerMatch(club,opponent,sp,score,opponentScore,rng,cricketInnin
   const assists=distribute(totalAssists,scorers,rng);scorers.forEach((p,i)=>p.assists+=assists[i]);
   if(sp==='Handball'){const keeper=active.find(p=>p.position==='Goalkeeper');if(keeper)keeper.saves+=Math.max(0,Math.round(opponentScore*(.18+rng()*.22)));}
  }else if(sp==='Basketball'){
-  const pts=distribute(score,active,rng);active.forEach((p,i)=>{p.points+=pts[i];p.rebounds+=Math.floor(rng()*8);p.assists+=Math.floor(rng()*6);});
+  if(basketballStats){basketballStats.players.forEach(line=>{const p=squad.find(x=>x.id===line.id);if(p){p.points+=line.points;p.rebounds+=line.rebounds;p.assists+=line.assists;}});}
+  else{const pts=distribute(score,active,rng);active.forEach((p,i)=>{p.points+=pts[i];p.rebounds+=Math.floor(rng()*8);p.assists+=Math.floor(rng()*6);});}
  }else if(cricketInnings){
   cricketInnings.batters.forEach(line=>{const p=squad.find(x=>x.id===line.id);if(p){p.runs+=line.runs;}});
   cricketInnings.bowlers.forEach(line=>{const p=squad.find(x=>x.id===line.id);if(p){p.wickets+=line.wickets;}});
@@ -389,10 +390,11 @@ function simulateRound(){
     const awayXg=Math.max(.35,Math.min(2.65,1.35+(ratingA-ratingH)*.018));
     h=poisson(homeXg);a=poisson(awayXg);
    }
+   const basketballMatch=sp==='Basketball'?makeBasketballMatch(home,away,h,a,r):null;
    const rows=world.standings[key][sp],rh=rows.find(x=>x.id===home.id),ra=rows.find(x=>x.id===away.id);
-   updatePlayerMatch(home,away,sp,h,a,r,sp==='Cricket'?firstInnings:null);updatePlayerMatch(away,home,sp,a,h,r,sp==='Cricket'?secondInnings:null);
+   updatePlayerMatch(home,away,sp,h,a,r,sp==='Cricket'?firstInnings:null,basketballMatch?.home);updatePlayerMatch(away,home,sp,a,h,r,sp==='Cricket'?secondInnings:null,basketballMatch?.away);
    [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;row.for+=f;row.against+=o;if(f>o){row.w++;row.pts+=3;}else if(f===o){row.d++;row.pts+=1;}else{row.l++;}});
-   world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a,...(sp==='Cricket'?{scorecard:{first:firstInnings,second:secondInnings}}:{}),...(sp==='Football'?{football:makeFootballMatch(home,away,h,a,r)}:{}),...(sp==='Basketball'?{basketball:makeBasketballMatch(home,away,h,a,r)}:{})});
+   world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a,...(sp==='Cricket'?{scorecard:{first:firstInnings,second:secondInnings}}:{}),...(sp==='Football'?{football:makeFootballMatch(home,away,h,a,r)}:{}),...(sp==='Basketball'?{basketball:basketballMatch}:{})});
   });
  });
  world.results=world.results.slice(0,1200);
