@@ -1010,7 +1010,7 @@ function cricketCardHTML(inn,heading){
  const economy=b=>b.balls?(b.runs/(b.balls/6)).toFixed(2):'0.00';
  return '<h4>'+heading+' · '+inn.total+'/'+inn.wickets+' ('+inn.overs+' ov)</h4><div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>BATTER</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th><th class="num">SR</th></tr></thead><tbody>'+inn.batters.filter(p=>p.balls||p.runs||p.out).map(p=>'<tr><td>'+p.name+'<div class="vt-player-club">'+p.dismissal+'</div></td><td class="num"><b>'+p.runs+'</b></td><td class="num">'+p.balls+'</td><td class="num">'+p.fours+'</td><td class="num">'+p.sixes+'</td><td class="num">'+strike(p)+'</td></tr>').join('')+'</tbody></table></div><p class="vt-note">Extras: '+inn.extras+' · Total: '+inn.total+'/'+inn.wickets+'</p><h4>Bowling</h4><div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>BOWLER</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th><th class="num">Econ</th></tr></thead><tbody>'+inn.bowlers.map(b=>'<tr><td>'+b.name+'</td><td class="num">'+Math.floor(b.balls/6)+'.'+(b.balls%6)+'</td><td class="num">'+b.maidens+'</td><td class="num">'+b.runs+'</td><td class="num"><b>'+b.wickets+'</b></td><td class="num">'+economy(b)+'</td></tr>').join('')+'</tbody></table></div>';
 }
-function simulateRound(){
+function simulateRound(persist=true){
  const sp=sports[(world.cycle-1)%sports.length];
  Object.keys(world.leagues).forEach(key=>{
   const [country,region]=key.split('|'),clubs=world.leagues[key],roundNo=Math.floor((world.cycle-1)/sports.length);
@@ -1040,11 +1040,32 @@ function simulateRound(){
  world.results=world.results.slice(0,1200);
  world.cycle++;
  if(world.cycle>21){finishEnglishSeason(world);world.cycle=1;world.season++;world.history.unshift({season:world.season-1,endedAt:Date.now()});}
- world.lastCycleAt=Date.now();save();
+ world.lastCycleAt=Date.now();if(persist)save();
 }
+let catchUpRunning=false;
 function catchUp(){
- const now=Date.now(),elapsed=Math.floor((now-world.lastCycleAt)/(8*60*60*1000));
- if(elapsed>0){const steps=Math.min(elapsed,63);for(let i=0;i<steps;i++)simulateRound();world.lastCycleAt=now;save();}
+ const now=Date.now(),interval=8*60*60*1000,start=world.lastCycleAt;
+ const elapsed=Math.floor((now-start)/interval);
+ if(elapsed<=0)return;
+ const steps=Math.min(elapsed,63);
+ catchUpRunning=true;
+ $('advance').disabled=true;
+ $('advance').textContent='CATCHING UP…';
+ $('statusPill').textContent='CATCHING UP';
+ let completed=0;
+ const runNext=()=>{
+  simulateRound(false);
+  completed++;
+  world.lastCycleAt=start+completed*interval;
+  if(completed%3===0||completed===steps)save();
+  if(completed<steps){setTimeout(runNext,0);return;}
+  world.lastCycleAt=now;save();
+  catchUpRunning=false;
+  $('advance').disabled=false;
+  $('advance').textContent='ADVANCE WORLD CYCLE';
+  render();
+ };
+ setTimeout(runNext,0);
 }
 function updateRegions(){
  const country=$('country').value,sel=$('region'),previous=sel.value;
@@ -1157,13 +1178,13 @@ function render(){
  document.querySelectorAll('.vt-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
  if(view==='match')renderMatchPage();else ({table:renderTable,fixtures:renderFixtures,clubs:renderClubs,players:renderPlayers,pathway:renderPathway}[view])();
 }
-function advance(){simulateRound();render();}
+function advance(){if(catchUpRunning)return;simulateRound();render();}
 $('country').addEventListener('change',()=>{updateRegions();view='table';render();});
 $('region').addEventListener('change',()=>{view='table';render();});
 $('sport').addEventListener('change',render);
 document.querySelectorAll('.vt-tab').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;render();}));
 $('advance').addEventListener('click',advance);
-catchUp();updateRegions();render();save();
+updateRegions();render();save();catchUp();
 })();
 </script>
 </body>
