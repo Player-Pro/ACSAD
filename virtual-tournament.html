@@ -129,7 +129,7 @@ const cities={
  'Czechia':['Prague','Brno','Ostrava','Plzeň','Liberec','Olomouc','České Budějovice','Hradec Králové','Ústí nad Labem','Pardubice'],
  'Slovakia':['Bratislava','Košice','Prešov','Žilina','Nitra','Banská Bystrica','Trnava','Martin','Trenčín','Poprad'],
  'Hungary':['Budapest','Debrecen','Szeged','Miskolc','Pécs','Győr','Nyíregyháza','Kecskemét','Székesfehérvár','Szombathely'],
-'England':['London','Manchester','Birmingham','Liverpool','Leeds','Newcastle','Bristol','Nottingham'],
+'England':['London','Manchester','Birmingham','Liverpool','Leeds','Newcastle','Bristol','Nottingham','Sheffield','Leicester','Coventry','Bradford','Southampton','Portsmouth','Brighton','Derby','Wolverhampton','Stoke-on-Trent','Plymouth','Sunderland','Reading','Hull','Middlesbrough','Blackpool','Bolton','Preston','Swindon','Oxford','Cambridge','Norwich','Exeter','Luton','Peterborough','York','Chester','Canterbury','Worcester','Gloucester','Ipswich','Barnsley','Doncaster','Rotherham','Wakefield','Huddersfield','Blackburn','Burnley','Grimsby','Chelmsford'],
 'Scotland':['Glasgow','Edinburgh','Aberdeen','Dundee','Inverness','Paisley','Perth','Stirling'],
 'Wales':['Cardiff','Swansea','Newport','Wrexham','Barry','Bridgend','Llanelli','Cwmbran'],
 'Northern Ireland':['Belfast','Derry','Lisburn','Newtownabbey','Bangor','Craigavon','Newry','Carrickfergus'],
@@ -291,6 +291,7 @@ function addNationalCompetition(w){
 function addNorthernEuropeLeagues(w){
  const countries=['Denmark','Finland','Iceland','Norway','Sweden','Estonia','Latvia','Lithuania','England','Scotland','Wales','Northern Ireland','Ireland','Germany','France','Netherlands','Belgium','Luxembourg','Switzerland','Austria','Poland','Czechia','Slovakia','Hungary'];
  countries.forEach(country=>{
+  if(country==='England'){addEnglishDivisions(w);return;}
   const key=country+'|'+country;
   if(w.leagues[key])return;
   const clubs=buildClubs(country,country);w.leagues[key]=clubs;w.standings[key]={};
@@ -298,7 +299,71 @@ function addNorthernEuropeLeagues(w){
   clubs.forEach(club=>{w.squads=w.squads||{};w.squads[club.id]={};sports.forEach(sp=>w.squads[club.id][sp]=makeSquad(club,sp));});
  });
 }
-function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);addNorthernEuropeLeagues(raw);applyCountryRatings(raw);const scotland=raw.leagues['Scotland|Scotland']||[];scotland.forEach(club=>{if(club.city==='Perth')club.name='Perth Highlanders';});return raw;}}catch(e){}return freshWorld();}
+function englishRow(id){return {id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0};}
+function makeEnglishClub(city,id){
+ return {id,name:city+' '+suffixes[hash(city)%suffixes.length],city,ratings:clubSportRatings('England',id)};
+}
+function addEnglishDivisions(w){
+ const oldKey='England|England',divisionKeys=['England|Division 1','England|Division 2','England|Division 3'];
+ if(divisionKeys.every(k=>w.leagues[k]))return;
+ const legacy=w.leagues[oldKey]||[];
+ const legacyRows=w.standings?.[oldKey]||{};
+ const places=cities.England;
+ const all=[];
+ for(let i=0;i<48;i++){
+  if(i<legacy.length){all.push(legacy[i]);continue;}
+  const id=i<16?'ENG-'+i:i<32?'ENG-D2-'+(i-16):'ENG-D3-'+(i-32);
+  all.push(makeEnglishClub(places[i],id));
+ }
+ const groups=[all.slice(0,16),all.slice(16,32),all.slice(32,48)];
+ groups.forEach((clubs,di)=>{
+  const key=divisionKeys[di];
+  w.leagues[key]=clubs;
+  w.standings[key]={};
+  sports.forEach(sp=>{
+   const oldRows=di===0?(legacyRows[sp]||[]):[];
+   w.standings[key][sp]=clubs.map(c=>oldRows.find(r=>r.id===c.id)||englishRow(c.id));
+  });
+  clubs.forEach(club=>{
+   w.squads=w.squads||{};w.squads[club.id]=w.squads[club.id]||{};
+   sports.forEach(sp=>{if(!w.squads[club.id][sp])w.squads[club.id][sp]=makeSquad(club,sp);});
+  });
+ });
+ delete w.leagues[oldKey];delete w.standings[oldKey];
+ (w.results||[]).forEach(match=>{if(match.country==='England'&&match.region==='England')match.region='Division 1';});
+}
+function englishOverallTable(w,division){
+ const key='England|Division '+division,clubs=w.leagues[key]||[];
+ return clubs.map(club=>{
+  const rows=sports.map(sp=>(w.standings[key]?.[sp]||[]).find(r=>r.id===club.id)||englishRow(club.id));
+  return {club,points:rows.reduce((n,r)=>n+r.pts,0),difference:rows.reduce((n,r)=>n+r.for-r.against,0),scored:rows.reduce((n,r)=>n+r.for,0)};
+ }).sort((a,b)=>b.points-a.points||b.difference-a.difference||b.scored-a.scored||a.club.name.localeCompare(b.club.name));
+}
+function finishEnglishSeason(w){
+ const first=englishOverallTable(w,1),second=englishOverallTable(w,2),third=englishOverallTable(w,3);
+ const promoted2=second.slice(0,3).map(x=>x.club),relegated1=first.slice(-3).map(x=>x.club);
+ const promoted1=first.filter(x=>!relegated1.some(c=>c.id===x.club.id)).slice(0,0).map(x=>x.club);
+ const promoted3=third.slice(0,3).map(x=>x.club),relegated2=second.slice(-3).map(x=>x.club);
+ const moves=[...promoted2.map(c=>[c,2,1]),...relegated1.map(c=>[c,1,2]),...promoted3.map(c=>[c,3,2]),...relegated2.map(c=>[c,2,3])];
+ moves.forEach(([club,from,to])=>{
+  const fromKey='England|Division '+from,toKey='England|Division '+to;
+  w.leagues[fromKey]=w.leagues[fromKey].filter(c=>c.id!==club.id);
+  w.leagues[toKey].push(club);
+  sports.forEach(sp=>{
+   const fromRows=w.standings[fromKey][sp],row=fromRows.find(r=>r.id===club.id)||englishRow(club.id);
+   w.standings[fromKey][sp]=fromRows.filter(r=>r.id!==club.id);
+   w.standings[toKey][sp].push(row);
+  });
+ });
+ divisionKeysReset(w);
+}
+function divisionKeysReset(w){
+ [1,2,3].forEach(n=>{
+  const key='England|Division '+n;
+  sports.forEach(sp=>{w.standings[key][sp]=(w.leagues[key]||[]).map(c=>englishRow(c.id));});
+ });
+}
+function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);addNorthernEuropeLeagues(raw);addEnglishDivisions(raw);applyCountryRatings(raw);const scotland=raw.leagues['Scotland|Scotland']||[];scotland.forEach(club=>{if(club.city==='Perth')club.name='Perth Highlanders';});return raw;}}catch(e){}return freshWorld();}
 let world=load(),view='table',selectedMatch=null;ensureSquads();
 function upgradeFootballResults(){
  let changed=false;
@@ -503,7 +568,7 @@ function simulateRound(){
  });
  world.results=world.results.slice(0,1200);
  world.cycle++;
- if(world.cycle>21){world.cycle=1;world.season++;world.history.unshift({season:world.season-1,endedAt:Date.now()});}
+ if(world.cycle>21){finishEnglishSeason(world);world.cycle=1;world.season++;world.history.unshift({season:world.season-1,endedAt:Date.now()});}
  world.lastCycleAt=Date.now();save();
 }
 function catchUp(){
@@ -511,7 +576,7 @@ function catchUp(){
  if(elapsed>0){const steps=Math.min(elapsed,63);for(let i=0;i<steps;i++)simulateRound();world.lastCycleAt=now;save();}
 }
 function updateRegions(){
- const country=$('country').value,sel=$('region');const choices=country==='Australia'?[...regions,'National Championship']:[country];sel.innerHTML=choices.map(r=>'<option value="'+r+'">'+(r==='National Championship'?'Australian National Championship':r==='New Zealand'?'New Zealand National League':r+' Domestic League')+'</option>').join('');
+ const country=$('country').value,sel=$('region');const choices=country==='Australia'?[...regions,'National Championship']:country==='England'?['Division 1','Division 2','Division 3']:[country];sel.innerHTML=choices.map(r=>'<option value="'+r+'">'+(r==='National Championship'?'Australian National Championship':r==='New Zealand'?'New Zealand National League':country==='England'?'English '+r:r+' Domestic League')+'</option>').join('');
  $('regionLabel').textContent=country==='Australia'?'Competition':'Domestic league';
 }
 function renderTable(){
@@ -597,6 +662,9 @@ function renderPathway(){
  const country=$('country').value;
  if(country==='Australia'){
  const national=world.leagues['Australia|National Championship']||[];const nationalRows=tableFor('Australia|National Championship',$('sport').value);$('viewContent').innerHTML='<div class="vt-comp"><strong>Australian National Championship · 14 clubs</strong><p>Temporary closed-franchise testing setup. Fourteen clubs have been transferred from the regional leagues, two from each region. They now compete only in the national competition; regional leagues continue with the remaining clubs.</p><p><b>National clubs:</b> '+national.length+' · <b>Current leader:</b> '+(nationalRows[0]?.club.name||'—')+'</p></div><div class="vt-competition-grid" style="margin-top:10px">'+regions.map(r=>{const t=tableFor('Australia|'+r,$('sport').value);return '<article class="vt-comp"><strong>'+r+'</strong><p>'+t.length+' clubs remain in this regional league.</p><p><b>Current leader:</b> '+(t[0]?.club.name||'—')+'</p></article>';}).join('')+'</div><p class="vt-note">This is a temporary test structure: no promotion, relegation or seasonal replacement is active yet. The 14 national clubs are not duplicated in regional leagues.</p>';
+ }else if(country==='England'){
+ const divisions=[1,2,3].map(n=>{const key='England|Division '+n,table=englishOverallTable(world,n);return '<article class="vt-comp"><strong>English Division '+n+' · '+(world.leagues[key]||[]).length+' clubs</strong><p>Current leader: '+(table[0]?.club.name||'—')+'</p></article>';});
+ $('viewContent').innerHTML='<div class="vt-comp"><strong>English national league system</strong><p>Three national divisions of 16 clubs each. At the end of each 21-cycle season, the top three in Divisions 2 and 3 are promoted and the bottom three in Divisions 1 and 2 are relegated. Rankings use combined points across all four sports.</p></div><div class="vt-competition-grid" style="margin-top:10px">'+divisions.join('')+'</div><p class="vt-note">Division 1 champions will qualify for continental competition when continental tournaments are introduced.</p>';
  }else{
  $('viewContent').innerHTML='<div class="vt-comp"><strong>'+country+' Domestic League</strong><p>One national domestic competition with '+(world.leagues[country+'|'+country]||[]).length+' clubs. Clubs compete in the four-sport ACSAD format and will be connected to the continental qualification pathway in a later development stage.</p></div>';
  }
@@ -604,8 +672,8 @@ function renderPathway(){
 function render(){
  const country=$('country').value,region=$('region').value,sp=$('sport').value,key=selectedKey();
  $('competitionTag').textContent=country.toUpperCase()+' · '+region.toUpperCase();
- $('competitionTitle').textContent=country==='Australia'?(region==='National Championship'?'Australian National Championship':region+' Regional League'):country+' Domestic League';
- $('competitionSub').textContent=sp+' · Season '+world.season+' · '+(region==='National Championship'?'National competition':'Domestic competition');
+ $('competitionTitle').textContent=country==='Australia'?(region==='National Championship'?'Australian National Championship':region+' Regional League'):country==='England'?'English '+region:country+' Domestic League';
+ $('competitionSub').textContent=sp+' · Season '+world.season+' · '+(country==='England'?'National division':region==='National Championship'?'National competition':'Domestic competition');
  $('clubCount').textContent=league().length;
  $('playedCount').textContent=world.standings[key][sp].reduce((n,r)=>n+r.p,0);
  $('cycleCount').textContent=world.cycle+' / 21';
