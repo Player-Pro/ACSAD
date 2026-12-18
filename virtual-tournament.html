@@ -465,7 +465,7 @@ function divisionKeysReset(w){
   sports.forEach(sp=>{w.standings[key][sp]=(w.leagues[key]||[]).map(c=>englishRow(c.id));});
  });
 }
-function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1){addNationalCompetition(raw);addNorthernEuropeLeagues(raw);addEnglishDivisions(raw);applyCountryRatings(raw);const scotland=raw.leagues['Scotland|Scotland']||[];scotland.forEach(club=>{if(club.city==='Perth')club.name='Perth Highlanders';});return raw;}}catch(e){}return freshWorld();}
+function load(){let w=null;try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.version===1)w=raw;}catch(e){}if(!w)w=freshWorld();w.leagues=w.leagues||{};w.standings=w.standings||{};w.squads=w.squads||{};w.results=w.results||[];w.history=w.history||[];addNationalCompetition(w);addNorthernEuropeLeagues(w);addEnglishDivisions(w);applyCountryRatings(w);const scotland=w.leagues['Scotland|Scotland']||[];scotland.forEach(club=>{if(club.city==='Perth')club.name='Perth Highlanders';});return w;}
 let world=load(),view='table',selectedMatch=null;ensureSquads();restoreNativePlayerNames(world);
 function upgradeFootballResults(){
  let changed=false;
