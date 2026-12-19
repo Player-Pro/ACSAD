@@ -1346,10 +1346,38 @@ function renderPlayers(){
  $('viewContent').innerHTML='<div class="vt-player-tools"><select class="vt-select" id="playerClub" aria-label="Filter players by club">'+options+'</select></div>'+sections+'<p class="vt-note">Player statistics remain separate for each sport. Each section ranks players using that sport’s statistics.</p>';
  $('playerClub').addEventListener('change',renderPlayers);
 }
+function usaConferenceTable(conference){
+ const defs=usaDivisions.filter(def=>def.conference===conference);
+ return defs.flatMap(def=>combinedTable('USA|'+def.name)).sort((a,b)=>b.w-a.w||b.d-a.d||b.ppg-a.ppg||b.pts-a.pts||a.club.name.localeCompare(b.club.name));
+}
+function usaDivisionWinners(conference){
+ return usaDivisions.filter(def=>def.conference===conference).map(def=>{
+  const first=combinedTable('USA|'+def.name)[0];
+  return first?{...first,division:def.division,conference}:null;
+ }).filter(Boolean);
+}
+function detectFourthBye(conference,qualifiedTeams){
+ const winners=usaDivisionWinners(conference);
+ const winnerIds=new Set(winners.map(x=>x.club.id));
+ return qualifiedTeams.filter(x=>!winnerIds.has(x.club.id)).sort((a,b)=>a.rank-b.rank)[0]||null;
+}
+function usaPathwayCard(conference){
+ const table=usaConferenceTable(conference).map((row,index)=>({...row,rank:index+1}));
+ const divisionWinners=usaDivisionWinners(conference);
+ const auto=table.slice(0,12);
+ const wildcard=table.slice(12,20);
+ const fourthBye=detectFourthBye(conference,auto);
+ const row=(x)=>'<li><b>#'+x.rank+' '+x.club.name+'</b> <span class="vt-muted">('+x.w+'W · '+x.d+'D · '+x.ppg.toFixed(2)+' PPG)</span></li>';
+ return '<article class="vt-comp"><strong>'+conference+' Conference · 45 clubs</strong><p>Top 12 qualify automatically. Places 13–20 enter the eight-club Wildcard Playoff; four winners join the 12 automatic qualifiers to make the 16-team conference finals.</p><p><b>Division winners receiving first-round byes</b></p><ul>'+divisionWinners.map(x=>'<li><b>'+x.club.name+'</b> · '+x.division+' Division</li>').join('')+'</ul><p><b>Fourth bye detection</b></p><p>'+(fourthBye?'<b>'+fourthBye.club.name+'</b> is currently the highest-ranked non-division winner among the 12 automatic qualifiers and is the provisional fourth bye. The system checks the qualified field and excludes all three division winners.':'No eligible non-division winner is currently available among the automatic qualifiers; the fourth bye will be assigned after the final 16 are confirmed.')+'</p><p><b>Automatic qualifiers (current top 12)</b></p><ol>'+auto.map(row).join('')+'</ol><p><b>Wildcard Playoff field (current places 13–20)</b></p><ol start="13">'+wildcard.map(row).join('')+'</ol></article>';
+}
 function renderPathway(){
- const country=$('country').value,clubs=world.leagues[country+'|'+country]||[];
- const leaders=combinedTable(country+'|'+country);
- $('viewContent').innerHTML='<div class="vt-comp"><strong>'+country+' · National pathway</strong><p>Domestic divisions remain separate. Clubs qualify through their own division standings, with the overall championship record combining results from all four sports.</p><p>Current leading club in this division: '+(combinedTable(selectedKey())[0]?.club.name||'—')+'</p></div>';
+ const country=$('country').value;
+ if(country==='USA'){
+  $('viewContent').innerHTML='<div class="vt-comp"><strong>USA · National pathway</strong><p>Six divisions remain grouped into the existing Eastern and Western Conferences. Each conference has 45 clubs. The four-sport combined table ranks clubs by wins, draws and then PPG.</p><p>The three division winners in each conference automatically receive first-round byes. A fourth bye is detected from the highest-ranked non-division winner in the confirmed 16-team playoff field.</p></div><div class="vt-competition-grid">'+usaPathwayCard('Eastern')+usaPathwayCard('Western')+'</div><p class="vt-note">The fourth-bye candidate shown here is provisional until the Wildcard Playoff winners complete the 16-team field. The actual finals match engine is not yet implemented.</p>';
+  return;
+ }
+ const leaders=combinedTable(selectedKey());
+ $('viewContent').innerHTML='<div class="vt-comp"><strong>'+country+' · National pathway</strong><p>Domestic divisions remain separate. Clubs qualify through their own division standings, with the overall championship record combining results from all four sports.</p><p>Current leading club in this division: '+(leaders[0]?.club.name||'—')+'</p></div>';
 }
 function render(){
  const country=$('country').value,region=$('region').value,key=selectedKey();
