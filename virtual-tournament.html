@@ -1215,12 +1215,13 @@ function simulateRound(persist=true){
    const rows=world.standings[key][sp],rh=rows.find(x=>x.id===home.id),ra=rows.find(x=>x.id===away.id);
    updatePlayerMatch(home,away,sp,h,a,r,sp==='Cricket'?firstInnings:null,basketballMatch?.home,handballMatch?.home);updatePlayerMatch(away,home,sp,a,h,r,sp==='Cricket'?secondInnings:null,basketballMatch?.away,handballMatch?.away);
    [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;if(f>o){row.w++;row.pts+=3;}else if(f===o){row.d++;row.pts+=1;}else{row.l++;}});
+   updateUSASeasonStats(key,home,away,h,a);
    world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a,...(sp==='Cricket'?{scorecard:{first:firstInnings,second:secondInnings}}:{}),...(sp==='Football'?{football:makeFootballMatch(home,away,h,a,r)}:{}),...(sp==='Basketball'?{basketball:basketballMatch}:{}),...(sp==='Handball'?{handball:handballMatch}:{})});
   });
  });
  world.results=world.results.slice(0,1200);
  world.cycle++;
- if(world.cycle>21){world.cycle=1;world.season++;world.history.unshift({season:world.season-1,endedAt:Date.now()});}
+ if(world.cycle>21){finalizeUSASeason();world.cycle=1;world.season++;world.history.unshift({season:world.season-1,endedAt:Date.now()});world.usaSeasonStats=freshUSASeasonStats(world,world.season);}
  world.lastCycleAt=Date.now();if(persist)save();
 }
 let catchUpRunning=false;
@@ -1255,6 +1256,61 @@ function updateRegions(){
  sel.innerHTML=ordered.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
  if(ordered.includes(previous))sel.value=previous;
  $('regionLabel').textContent=country==='Australia'?'National group':country==='USA'?'Division':'League';
+}
+function freshUSASeasonStats(w,season){
+ const stats={season,divisions:{}};
+ usaDivisions.forEach(def=>{
+  const key='USA|'+def.name;
+  stats.divisions[key]={};
+  (w.leagues[key]||[]).forEach(club=>{stats.divisions[key][club.id]={p:0,w:0,d:0,l:0,pts:0};});
+ });
+ return stats;
+}
+function ensureUSASeasonStats(w){
+ if(!w.usaSeasonStats||w.usaSeasonStats.season!==w.season)w.usaSeasonStats=freshUSASeasonStats(w,w.season);
+}
+function updateUSASeasonStats(key,home,away,h,a){
+ if(!key.startsWith('USA|'))return;
+ ensureUSASeasonStats(world);
+ const rows=world.usaSeasonStats.divisions[key];
+ if(!rows)return;
+ [[home,h,a],[away,a,h]].forEach(([club,forScore,against])=>{
+  const row=rows[club.id];if(!row)return;
+  row.p++;
+  if(forScore>against){row.w++;row.pts+=3;}
+  else if(forScore===against){row.d++;row.pts++;}
+  else row.l++;
+ });
+}
+function usaSeasonDivisionTable(key,stats){
+ const clubs=world.leagues[key]||[],rows=stats?.divisions?.[key]||{};
+ return clubs.map(club=>{
+  const r=rows[club.id]||{p:0,w:0,d:0,l:0,pts:0};
+  return {club,...r,ppg:r.p?r.pts/r.p:0};
+ }).sort((a,b)=>b.w-a.w||b.d-a.d||b.ppg-a.ppg||b.pts-a.pts||a.club.name.localeCompare(b.club.name));
+}
+function buildUSAQualification(stats,season){
+ const conferences={};
+ ['Eastern','Western'].forEach(conference=>{
+  const defs=usaDivisions.filter(def=>def.conference===conference);
+  const all=defs.flatMap(def=>usaSeasonDivisionTable('USA|'+def.name,stats).map((row,index)=>({...row,division:def.division,divisionRank:index+1})));
+  all.sort((a,b)=>b.w-a.w||b.d-a.d||b.ppg-a.ppg||b.pts-a.pts||a.club.name.localeCompare(b.club.name));
+  all.forEach((row,index)=>row.conferenceRank=index+1);
+  const winners=defs.map(def=>all.find(row=>row.club.id===usaSeasonDivisionTable('USA|'+def.name,stats)[0]?.club.id)).filter(Boolean);
+  const winnerIds=new Set(winners.map(row=>row.club.id));
+  const nonWinners=all.filter(row=>!winnerIds.has(row.club.id));
+  const automatic=[...winners,...nonWinners.slice(0,9)].sort((a,b)=>a.conferenceRank-b.conferenceRank);
+  const automaticIds=new Set(automatic.map(row=>row.club.id));
+  const wildcard=all.filter(row=>!automaticIds.has(row.club.id)).slice(0,8);
+  const fourthBye=automatic.filter(row=>!winnerIds.has(row.club.id)).sort((a,b)=>a.conferenceRank-b.conferenceRank)[0]||null;
+  conferences[conference]={divisionWinners:winners,automatic,wildcard,fourthBye,ranking:all};
+ });
+ return {season,completedAt:Date.now(),conferences};
+}
+function finalizeUSASeason(){
+ ensureUSASeasonStats(world);
+ world.usaPlayoffQualification=world.usaPlayoffQualification||{};
+ world.usaPlayoffQualification[world.season]=buildUSAQualification(world.usaSeasonStats,world.season);
 }
 function combinedTable(key){
  const clubs=world.leagues[key]||[];
@@ -1346,34 +1402,20 @@ function renderPlayers(){
  $('viewContent').innerHTML='<div class="vt-player-tools"><select class="vt-select" id="playerClub" aria-label="Filter players by club">'+options+'</select></div>'+sections+'<p class="vt-note">Player statistics remain separate for each sport. Each section ranks players using that sport’s statistics.</p>';
  $('playerClub').addEventListener('change',renderPlayers);
 }
-function usaConferenceTable(conference){
- const defs=usaDivisions.filter(def=>def.conference===conference);
- return defs.flatMap(def=>combinedTable('USA|'+def.name)).sort((a,b)=>b.w-a.w||b.d-a.d||b.ppg-a.ppg||b.pts-a.pts||a.club.name.localeCompare(b.club.name));
-}
-function usaDivisionWinners(conference){
- return usaDivisions.filter(def=>def.conference===conference).map(def=>{
-  const first=combinedTable('USA|'+def.name)[0];
-  return first?{...first,division:def.division,conference}:null;
- }).filter(Boolean);
-}
-function detectFourthBye(conference,qualifiedTeams){
- const winners=usaDivisionWinners(conference);
- const winnerIds=new Set(winners.map(x=>x.club.id));
- return qualifiedTeams.filter(x=>!winnerIds.has(x.club.id)).sort((a,b)=>a.rank-b.rank)[0]||null;
-}
-function usaPathwayCard(conference){
- const table=usaConferenceTable(conference).map((row,index)=>({...row,rank:index+1}));
- const divisionWinners=usaDivisionWinners(conference);
- const auto=table.slice(0,12);
- const wildcard=table.slice(12,20);
- const fourthBye=detectFourthBye(conference,auto);
- const row=(x)=>'<li><b>#'+x.rank+' '+x.club.name+'</b> <span class="vt-muted">('+x.w+'W · '+x.d+'D · '+x.ppg.toFixed(2)+' PPG)</span></li>';
- return '<article class="vt-comp"><strong>'+conference+' Conference · 45 clubs</strong><p>Top 12 qualify automatically. Places 13–20 enter the eight-club Wildcard Playoff; four winners join the 12 automatic qualifiers to make the 16-team conference finals.</p><p><b>Division winners receiving first-round byes</b></p><ul>'+divisionWinners.map(x=>'<li><b>'+x.club.name+'</b> · '+x.division+' Division</li>').join('')+'</ul><p><b>Fourth bye detection</b></p><p>'+(fourthBye?'<b>'+fourthBye.club.name+'</b> is currently the highest-ranked non-division winner among the 12 automatic qualifiers and is the provisional fourth bye. The system checks the qualified field and excludes all three division winners.':'No eligible non-division winner is currently available among the automatic qualifiers; the fourth bye will be assigned after the final 16 are confirmed.')+'</p><p><b>Automatic qualifiers (current top 12)</b></p><ol>'+auto.map(row).join('')+'</ol><p><b>Wildcard Playoff field (current places 13–20)</b></p><ol start="13">'+wildcard.map(row).join('')+'</ol></article>';
+function usaQualificationCard(conference,qualification){
+ const data=qualification?.conferences?.[conference];
+ if(!data)return '<article class="vt-comp"><strong>'+conference+' Conference</strong><p>No completed-season qualification table yet. The engine will create it when cycle 21 finishes.</p></article>';
+ const row=x=>'<li><b>#'+x.conferenceRank+' '+x.club.name+'</b> <span class="vt-muted">('+x.w+'W · '+x.d+'D · '+x.l+'L · '+x.ppg.toFixed(2)+' PPG)</span></li>';
+ return '<article class="vt-comp"><strong>'+conference+' Conference · Season '+qualification.season+'</strong><p><b>Division winners · first-round byes</b></p><ol>'+data.divisionWinners.map(row).join('')+'</ol><p><b>Automatic qualifiers · 12 clubs</b></p><ol>'+data.automatic.map(row).join('')+'</ol><p><b>Fourth bye · detected automatically</b></p><p>'+(data.fourthBye?'<b>'+data.fourthBye.club.name+'</b> · highest-ranked non-division winner among the 12 automatic qualifiers.':'No fourth-bye candidate was available.')+'</p><p><b>Wildcard Playoff · places 13–20</b></p><ol start="13">'+data.wildcard.map(row).join('')+'</ol><p class="vt-note">Four of these eight clubs will qualify through the Wildcard Playoff.</p></article>';
 }
 function renderPathway(){
  const country=$('country').value;
  if(country==='USA'){
-  $('viewContent').innerHTML='<div class="vt-comp"><strong>USA · National pathway</strong><p>Six divisions remain grouped into the existing Eastern and Western Conferences. Each conference has 45 clubs. The four-sport combined table ranks clubs by wins, draws and then PPG.</p><p>The three division winners in each conference automatically receive first-round byes. A fourth bye is detected from the highest-ranked non-division winner in the confirmed 16-team playoff field.</p></div><div class="vt-competition-grid">'+usaPathwayCard('Eastern')+usaPathwayCard('Western')+'</div><p class="vt-note">The fourth-bye candidate shown here is provisional until the Wildcard Playoff winners complete the 16-team field. The actual finals match engine is not yet implemented.</p>';
+  const completed=world.usaPlayoffQualification||{},seasons=Object.keys(completed).map(Number).sort((a,b)=>b-a),latest=completed[seasons[0]];
+  const current=world.usaSeasonStats;
+  const currentData=buildUSAQualification(current||freshUSASeasonStats(world,world.season),world.season);
+  const display=latest||null;
+  $('viewContent').innerHTML='<div class="vt-comp"><strong>USA · End-of-season qualification engine</strong><p>The engine records each USA match during the home-and-away season. When cycle 21 finishes, it freezes both conference tables and identifies the 12 automatic qualifiers, eight Wildcard Playoff entrants, three division-winner byes and the fourth bye.</p><p>'+(display?'Latest completed qualification: Season '+display.season+'.':'No completed USA season yet. Current-season positions are shown as a live preview below.')+'</p></div><div class="vt-competition-grid">'+usaQualificationCard('Eastern',display||currentData)+usaQualificationCard('Western',display||currentData)+'</div><p class="vt-note">The live preview is not final. The completed-season snapshot is preserved when the next season begins. Four Wildcard Playoff winners will later complete each conference’s 16-team finals field.</p>';
   return;
  }
  const leaders=combinedTable(selectedKey());
