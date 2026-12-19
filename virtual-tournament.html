@@ -268,7 +268,7 @@ const cities={
 "West Indies":["St. John's (Antigua and Barbuda)","Nassau (Bahamas)","Bridgetown (Barbados)","Havana (Cuba)","Roseau (Dominica)","Santo Domingo (Dominican Republic)","St. George's (Grenada)","Port-au-Prince (Haiti)","Kingston (Jamaica)","Basseterre (Saint Kitts and Nevis)","Castries (Saint Lucia)","Kingstown (Saint Vincent and the Grenadines)","Port of Spain (Trinidad and Tobago)"],
 
 };
-Object.assign(cities, {"Afghanistan":["Kabul","Kandahar","Herat","Mazar-i-Sharif","Jalalabad","Kunduz","Ghazni","Bamyan","Khost","Farah"],"Armenia":["Yerevan","Gyumri","Vanadzor","Vagharshapat","Hrazdan","Abovyan","Kapan","Armavir","Goris","Artashat"],"Azerbaijan":["Baku","Ganja","Sumqayit","Mingachevir","Lankaran","Shirvan","Nakhchivan","Shaki","Yevlakh","Khachmaz"],"Fiji":["Suva","Nadi","Lautoka","Labasa","Ba","Tavua","Sigatoka","Savusavu","Levuka","Navua"],"Georgia":["Tbilisi","Batumi","Kutaisi","Rustavi","Gori","Zugdidi","Poti","Khashuri","Samtredia","Telavi"],"Israel":["Jerusalem","Tel Aviv","Haifa","Rishon LeZion","Petah Tikva","Ashdod","Netanya","Beersheba","Holon","Bnei Brak"],"Kazakhstan":["Almaty","Astana","Shymkent","Karaganda","Aktobe","Taraz","Pavlodar","Ust-Kamenogorsk","Semey","Atyrau"],"Kyrgyzstan":["Bishkek","Osh","Jalal-Abad","Karakol","Tokmok","Uzgen","Kara-Balta","Naryn","Talas","Batken"],"Papua New Guinea":["Port Moresby","Lae","Mount Hagen","Madang","Goroka","Kokopo","Kimbe","Wewak","Vanimo","Alotau"],"Russia":["Moscow","Saint Petersburg","Novosibirsk","Yekaterinburg","Kazan","Nizhny Novgorod","Chelyabinsk","Samara","Omsk","Rostov-on-Don"],"Tajikistan":["Dushanbe","Khujand","Bokhtar","Kulob","Istaravshan","Tursunzoda","Isfara","Panjakent","Khorugh","Vahdat"],"Turkey":["Istanbul","Ankara","Izmir","Bursa","Antalya","Adana","Gaziantep","Konya","Mersin","Kayseri"],"Turkmenistan":["Ashgabat","Turkmenabat","Dashoguz","Mary","Balkanabat","Bayramaly","Turkmenbashi","Tejen","Serdar","Atamyrat"],"Uzbekistan":["Tashkent","Samarkand","Namangan","Andijan","Bukhara","Nukus","Fergana","Qarshi","Kokand","Jizzakh"]});
+Object.assign(cities, {"Afghanistan":["Kabul","Kandahar","Herat","Mazar-i-Sharif","Jalalabad","Kunduz","Ghazni","Bamyan","Khost","Farah"],"Armenia":["Yerevan","Gyumri","Vanadzor","Vagharshapat","Hrazdan","Abovyan","Kapan","Armavir","Goris","Artashat"],"Azerbaijan":["Baku","Ganja","Sumqayit","Mingachevir","Lankaran","Shirvan","Nakhchivan","Shaki","Yevlakh","Khachmaz"],"Fiji":["Suva","Nadi","Lautoka","Labasa","Ba","Tavua","Sigatoka","Savusavu"],"Georgia":["Tbilisi","Batumi","Kutaisi","Rustavi","Gori","Zugdidi","Poti","Khashuri","Samtredia","Telavi"],"Israel":["Jerusalem","Tel Aviv","Haifa","Rishon LeZion","Petah Tikva","Ashdod","Netanya","Beersheba","Holon","Bnei Brak"],"Kazakhstan":["Almaty","Astana","Shymkent","Karaganda","Aktobe","Taraz","Pavlodar","Ust-Kamenogorsk","Semey","Atyrau"],"Kyrgyzstan":["Bishkek","Osh","Jalal-Abad","Karakol","Tokmok","Uzgen","Kara-Balta","Naryn","Talas","Batken"],"Papua New Guinea":["Port Moresby","Lae","Mount Hagen","Madang","Goroka","Kokopo","Kimbe","Wewak"],"Russia":["Moscow","Saint Petersburg","Novosibirsk","Yekaterinburg","Kazan","Nizhny Novgorod","Chelyabinsk","Samara","Omsk","Rostov-on-Don"],"Tajikistan":["Dushanbe","Khujand","Bokhtar","Kulob","Istaravshan","Tursunzoda","Isfara","Panjakent","Khorugh","Vahdat"],"Turkey":["Istanbul","Ankara","Izmir","Bursa","Antalya","Adana","Gaziantep","Konya","Mersin","Kayseri"],"Turkmenistan":["Ashgabat","Turkmenabat","Dashoguz","Mary","Balkanabat","Bayramaly","Turkmenbashi","Tejen","Serdar","Atamyrat"],"Uzbekistan":["Tashkent","Samarkand","Namangan","Andijan","Bukhara","Nukus","Fergana","Qarshi","Kokand","Jizzakh"]});
 const suffixes=['Sporting Club','Athletic','United','City','Rovers','Olympic','Wanderers','District'];
 // Country-specific native name pools. Australia, New Zealand and the UK retain the shared pool below.
 const nativeNamePools={
@@ -847,6 +847,21 @@ function addMissingCountryLeagues(w){
   clubs.forEach(club=>{w.squads[club.id]=w.squads[club.id]||{};sports.forEach(sp=>{if(!w.squads[club.id][sp])w.squads[club.id][sp]=makeSquad(club,sp);});});
  });
 }
+function resizeFijiAndPapuaNewGuineaLeagues(w){
+ const targets=["Fiji","Papua New Guinea"];
+ targets.forEach(country=>{
+  const key=country+'|'+country,clubs=w.leagues[key]||[];
+  if(clubs.length<=8)return;
+  const removed=clubs.slice(8),removedIds=new Set(removed.map(c=>c.id)),removedNames=new Set(removed.map(c=>c.name));
+  w.leagues[key]=clubs.slice(0,8);
+  sports.forEach(sp=>{
+   w.standings[key][sp]=(w.standings[key]?.[sp]||[]).filter(row=>!removedIds.has(row.id));
+  });
+  removedIds.forEach(id=>delete w.squads[id]);
+  w.results=(w.results||[]).filter(match=>!(match.country===country&&(removedNames.has(match.home)||removedNames.has(match.away))));
+  w.history=(w.history||[]).filter(entry=>!(entry.country===country&&(removedNames.has(entry.home)||removedNames.has(entry.away))));
+ });
+}
 function englishRow(id){return {id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0};}
 function makeEnglishClub(city,id){
  return {id,name:city+' '+suffixes[hash(city)%suffixes.length],city,ratings:clubSportRatings('England',id)};
@@ -977,6 +992,7 @@ function load(){
   restoreCountryDivisions(w);
  }
  addMissingCountryLeagues(w);
+ resizeFijiAndPapuaNewGuineaLeagues(w);
  removeWestIndiesCountryLeagues(w);
  removeSmallCountryLeagues(w);
  repairLeagueTables(w);
