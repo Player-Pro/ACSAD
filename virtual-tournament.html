@@ -648,14 +648,42 @@ function updatePlayerMatch(club,opponent,sp,score,opponentScore,rng,cricketInnin
  }
  const best=active.slice().sort((a,b)=>b.overall-a.overall)[0];if(best)best.potm++;
 }
+const australianGroups={
+ 'East':['Sydney','Newcastle','Wollongong','Canberra','Wagga Wagga','Bathurst','Dubbo','Goulburn','Griffith','Albury'],
+ 'South':['Perth','Fremantle','Bunbury','Albany','Adelaide','Mount Gambier','Melbourne','Geelong','Hobart','Launceston'],
+ 'North':['Brisbane','Gold Coast','Townsville','Cairns','Toowoomba','Mackay','Darwin','Alice Springs','Coffs Harbour','Port Macquarie']
+};
+function addAustralianNationalLeague(w){
+ w.leagues=w.leagues||{};w.standings=w.standings||{};w.squads=w.squads||{};
+ const oldKeys=Object.keys(w.leagues).filter(k=>k.startsWith('Australia|'));
+ const oldIds=new Set(oldKeys.flatMap(k=>(w.leagues[k]||[]).map(c=>c.id)));
+ oldIds.forEach(id=>{delete w.squads[id];});
+ oldKeys.forEach(k=>{delete w.leagues[k];delete w.standings[k];});
+ Object.keys(w.squads).forEach(id=>{if(/^AU-/.test(id))delete w.squads[id];});
+ // Remove old Australian match records so retired state-league identities cannot
+ // appear in current player or club statistics after the national reset.
+ w.results=(w.results||[]).filter(m=>!(String(m.leagueKey||m.competitionKey||'').startsWith('Australia|')));
+ w.history=(w.history||[]).filter(h=>!(String(h.leagueKey||h.competitionKey||'').startsWith('Australia|')));
+ Object.entries(australianGroups).forEach(([group,places],gi)=>{
+  const key='Australia|'+group;
+  const clubs=places.map((city,i)=>{
+   const id='AU-'+group.toUpperCase()+'-'+i;
+   const club={id,country:'Australia',name:city+' '+suffixes[hash(city)%suffixes.length],city,ratings:clubSportRatings('Australia',id)};
+   w.squads[id]={};sports.forEach(sp=>w.squads[id][sp]=makeSquad(club,sp));
+   return club;
+  });
+  w.leagues[key]=clubs;w.standings[key]={};
+  sports.forEach(sp=>{w.standings[key][sp]=clubs.map(c=>({id:c.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0}));});
+ });
+}
 function freshWorld(){
- const leagues={};regions.forEach(r=>leagues['Australia|'+r]=buildClubs('Australia',r));
+ const leagues={};
  leagues['New Zealand|New Zealand']=buildClubs('New Zealand','New Zealand');
  addNorthernEuropeLeagues({leagues,standings:null});
  const standings={};Object.keys(leagues).forEach(k=>{standings[k]={};sports.forEach(sp=>{standings[k][sp]=leagues[k].map(c=>({id:c.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0}));});});
  const world={version:1,season:1,cycle:1,lastCycleAt:Date.now(),leagues,standings,results:[],history:[],createdAt:Date.now(),squads:{}};
  Object.values(leagues).flat().forEach(club=>{world.squads[club.id]={};sports.forEach(sp=>world.squads[club.id][sp]=makeSquad(club,sp));});
- addNationalCompetition(world);return world;
+ addAustralianNationalLeague(world);return world;
 }
 function addNationalCompetition(w){
  const key='Australia|National Championship';
@@ -873,7 +901,7 @@ function load(){
  w.leagues=w.leagues||{};w.standings=w.standings||{};w.squads=w.squads||{};w.results=Array.isArray(w.results)?w.results:[];w.history=Array.isArray(w.history)?w.history:[];
  repairAustralianClubIds(w);
  repairLeagueTables(w);
- addNationalCompetition(w);
+ addAustralianNationalLeague(w);
  addNorthernEuropeLeagues(w);
  addEnglishDivisions(w);
  addUSALeague(w);
@@ -1118,10 +1146,10 @@ function catchUp(){
 function updateRegions(){
  const country=$('country').value,sel=$('region'),previous=sel.value;
  const choices=Object.keys(world.leagues||{}).filter(key=>key.startsWith(country+'|')).map(key=>key.slice(country.length+1));
- const ordered=country==='Australia'?[...regions.filter(r=>choices.includes(r)),'National Championship'].filter(r=>choices.includes(r)):country==='England'?['Division 1','Division 2','Division 3'].filter(r=>choices.includes(r)):country==='USA'?usaDivisions.map(d=>d.name).filter(r=>choices.includes(r)):choices;
- sel.innerHTML=ordered.map(r=>'<option value="'+r+'">'+(r==='National Championship'?'Australian National Championship':r==='New Zealand'?'New Zealand National League':country==='England'?'English '+r:r+' Domestic League')+'</option>').join('');
+ const ordered=country==='Australia'?['East','South','North'].filter(r=>choices.includes(r)):country==='England'?['Division 1','Division 2','Division 3'].filter(r=>choices.includes(r)):country==='USA'?usaDivisions.map(d=>d.name).filter(r=>choices.includes(r)):choices;
+ sel.innerHTML=ordered.map(r=>'<option value="'+r+'">'+(r==='New Zealand'?'New Zealand National League':country==='England'?'English '+r:r+' Domestic League')+'</option>').join('');
  if(ordered.includes(previous))sel.value=previous;
- $('regionLabel').textContent=country==='Australia'?'Competition':country==='USA'?'Conference division':country==='Argentina'||country==='Bolivia'||country==='Brazil'||country==='Chile'||country==='Colombia'||country==='Ecuador'||country==='Guyana'||country==='Paraguay'||country==='Peru'||country==='Suriname'||country==='Uruguay'||country==='Venezuela'?'National league':'Domestic league';
+ $('regionLabel').textContent=country==='Australia'?'National group':country==='USA'?'Conference division':country==='Argentina'||country==='Bolivia'||country==='Brazil'||country==='Chile'||country==='Colombia'||country==='Ecuador'||country==='Guyana'||country==='Paraguay'||country==='Peru'||country==='Suriname'||country==='Uruguay'||country==='Venezuela'?'National league':'Domestic league';
 }
 function renderTable(){
  const rows=tableFor(selectedKey(),$('sport').value),sp=$('sport').value;
@@ -1205,7 +1233,8 @@ function renderPlayers(){
 function renderPathway(){
  const country=$('country').value;
  if(country==='Australia'){
- const national=world.leagues['Australia|National Championship']||[];const nationalRows=tableFor('Australia|National Championship',$('sport').value);$('viewContent').innerHTML='<div class="vt-comp"><strong>Australian National Championship · 14 clubs</strong><p>Temporary closed-franchise testing setup. Fourteen clubs have been transferred from the regional leagues, two from each region. They now compete only in the national competition; regional leagues continue with the remaining clubs.</p><p><b>National clubs:</b> '+national.length+' · <b>Current leader:</b> '+(nationalRows[0]?.club.name||'—')+'</p></div><div class="vt-competition-grid" style="margin-top:10px">'+regions.map(r=>{const t=tableFor('Australia|'+r,$('sport').value);return '<article class="vt-comp"><strong>'+r+'</strong><p>'+t.length+' clubs remain in this regional league.</p><p><b>Current leader:</b> '+(t[0]?.club.name||'—')+'</p></article>';}).join('')+'</div><p class="vt-note">This is a temporary test structure: no promotion, relegation or seasonal replacement is active yet. The 14 national clubs are not duplicated in regional leagues.</p>';
+ const cards=['East','South','North'].map(group=>{const key='Australia|'+group,clubs=world.leagues[key]||[],table=tableFor(key,$('sport').value);return '<article class="vt-comp"><strong>'+group+' Group · '+clubs.length+' clubs</strong><p>Current leader: '+(table[0]?.club.name||'—')+'</p></article>';});
+ $('viewContent').innerHTML='<div class="vt-comp"><strong>Australian National League · 30 clubs</strong><p>Three regional groups of ten. East covers NSW outside Northern NSW and the ACT; South covers WA, SA, Victoria and Tasmania; North covers Queensland, Northern NSW and the NT.</p><p>One unified national league structure. Former state leagues have been abolished.</p></div><div class="vt-competition-grid" style="margin-top:10px">'+cards.join('')+'</div>';
  }else if(country==='USA'){
  const cards=usaDivisions.map(d=>{const key='USA|'+d.name,clubs=world.leagues[key]||[],table=tableFor(key,$('sport').value);return '<article class="vt-comp"><strong>'+d.division+' Division · '+clubs.length+' clubs</strong><p>'+d.conference+' Conference</p><p>Current leader: '+(table[0]?.club.name||'—')+'</p></article>';});
  $('viewContent').innerHTML='<div class="vt-comp"><strong>United States National League · 90 clubs</strong><p>Two conferences, six divisions and 15 clubs per division. Every state is represented, with additional clubs allocated to larger state markets.</p><p>Regular-season division structure only. Playoffs and finals have not been added.</p></div><div class="vt-competition-grid" style="margin-top:10px">'+cards.join('')+'</div>';
@@ -1219,8 +1248,8 @@ function renderPathway(){
 function render(){
  const country=$('country').value,region=$('region').value,sp=$('sport').value,key=selectedKey();
  $('competitionTag').textContent=country.toUpperCase()+' · '+region.toUpperCase();
- $('competitionTitle').textContent=country==='Australia'?(region==='National Championship'?'Australian National Championship':region+' Regional League'):country==='England'?'English '+region:country==='USA'?'USA '+region+' Division':country+' Domestic League';
- $('competitionSub').textContent=sp+' · Season '+world.season+' · '+(country==='England'?'National division':country==='USA'?'90-club national league · '+(region.startsWith('West')?'Western':'Eastern')+' Conference':region==='National Championship'?'National competition':'Domestic competition');
+ $('competitionTitle').textContent=country==='Australia'?'Australia '+region+' Group':country==='England'?'English '+region:country==='USA'?'USA '+region+' Division':country+' Domestic League';
+ $('competitionSub').textContent=sp+' · Season '+world.season+' · '+(country==='England'?'National division':country==='USA'?'90-club national league · '+(region.startsWith('West')?'Western':'Eastern')+' Conference':country==='Australia'?'National league group':'Domestic competition');
  $('clubCount').textContent=league().length;
  $('playedCount').textContent=world.standings[key][sp].reduce((n,r)=>n+r.p,0);
  $('cycleCount').textContent=world.cycle+' / 21';
