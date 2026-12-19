@@ -673,7 +673,7 @@ function addAustralianNationalLeague(w){
    return club;
   });
   w.leagues[key]=clubs;w.standings[key]={};
-  sports.forEach(sp=>{w.standings[key][sp]=clubs.map(c=>({id:c.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0}));});
+  sports.forEach(sp=>{w.standings[key][sp]=clubs.map(c=>({id:c.id,p:0,w:0,d:0,l:0,pts:0}));});
  });
 }
 function restoreCountryDivisions(w){
@@ -692,7 +692,7 @@ function restoreCountryDivisions(w){
   });
   Object.entries(groups).forEach(([group,items])=>{
    const key=country+'|'+group;w.leagues[key]=items;w.standings[key]={};
-   sports.forEach(sp=>{const previous=w.standings[sourceKey]?.[sp]||[];w.standings[key][sp]=items.map(club=>previous.find(row=>row.id===club.id)||{id:club.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0});});
+   sports.forEach(sp=>{const previous=w.standings[sourceKey]?.[sp]||[];w.standings[key][sp]=items.map(club=>previous.find(row=>row.id===club.id)||{id:club.id,p:0,w:0,d:0,l:0,pts:0});});
   });
   delete w.leagues[sourceKey];delete w.standings[sourceKey];
   (w.results||[]).forEach(match=>{
@@ -710,7 +710,7 @@ function freshWorld(){
  const leagues={};
  leagues['New Zealand|New Zealand']=buildClubs('New Zealand','New Zealand');
  addNorthernEuropeLeagues({leagues,standings:null});
- const standings={};Object.keys(leagues).forEach(k=>{standings[k]={};sports.forEach(sp=>{standings[k][sp]=leagues[k].map(c=>({id:c.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0}));});});
+ const standings={};Object.keys(leagues).forEach(k=>{standings[k]={};sports.forEach(sp=>{standings[k][sp]=leagues[k].map(c=>({id:c.id,p:0,w:0,d:0,l:0,pts:0}));});});
  const world={version:1,season:1,cycle:1,lastCycleAt:Date.now(),leagues,standings,results:[],history:[],createdAt:Date.now(),squads:{}};
  Object.values(leagues).flat().forEach(club=>{world.squads[club.id]={};sports.forEach(sp=>world.squads[club.id][sp]=makeSquad(club,sp));});
  addAustralianNationalLeague(world);return world;
@@ -759,7 +759,7 @@ function addNationalCompetition(w){
    w.leagues[regionalKey].push(club);
    sports.forEach(sp=>{
     w.standings[regionalKey][sp]=w.standings[regionalKey][sp]||[];
-    w.standings[regionalKey][sp].push({id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0});
+    w.standings[regionalKey][sp].push({id,p:0,w:0,d:0,l:0,pts:0});
    });
   });
  });
@@ -790,7 +790,7 @@ function addUSALeague(w){
   });
   w.leagues[key]=clubs;
   w.standings[key]={};
-  sports.forEach(sp=>{w.standings[key][sp]=clubs.map(club=>({id:club.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0}));});
+  sports.forEach(sp=>{w.standings[key][sp]=clubs.map(club=>({id:club.id,p:0,w:0,d:0,l:0,pts:0}));});
   clubs.forEach(club=>{
    w.squads[club.id]=w.squads[club.id]||{};
    sports.forEach(sp=>{if(!w.squads[club.id][sp])w.squads[club.id][sp]=makeSquad(club,sp);});
@@ -806,7 +806,7 @@ function addNorthernEuropeLeagues(w){
   const key=country+'|'+country;
   if(w.leagues[key])return;
   const clubs=buildClubs(country,country);w.leagues[key]=clubs;w.standings[key]={};
-  sports.forEach(sp=>{w.standings[key][sp]=clubs.map(club=>({id:club.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0}));});
+  sports.forEach(sp=>{w.standings[key][sp]=clubs.map(club=>({id:club.id,p:0,w:0,d:0,l:0,pts:0}));});
   clubs.forEach(club=>{w.squads=w.squads||{};w.squads[club.id]={};sports.forEach(sp=>w.squads[club.id][sp]=makeSquad(club,sp));});
  });
 }
@@ -843,7 +843,7 @@ function addMissingCountryLeagues(w){
   if(Object.keys(w.leagues).some(key=>key.startsWith(country+'|')))return;
   const key=country+'|'+country,clubs=buildClubs(country,country);
   w.leagues[key]=clubs;w.standings[key]={};
-  sports.forEach(sp=>{w.standings[key][sp]=clubs.map(club=>({id:club.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0}));});
+  sports.forEach(sp=>{w.standings[key][sp]=clubs.map(club=>({id:club.id,p:0,w:0,d:0,l:0,pts:0}));});
   clubs.forEach(club=>{w.squads[club.id]=w.squads[club.id]||{};sports.forEach(sp=>{if(!w.squads[club.id][sp])w.squads[club.id][sp]=makeSquad(club,sp);});});
  });
 }
@@ -862,7 +862,7 @@ function resizeFijiAndPapuaNewGuineaLeagues(w){
   w.history=(w.history||[]).filter(entry=>!(entry.country===country&&(removedNames.has(entry.home)||removedNames.has(entry.away))));
  });
 }
-function englishRow(id){return {id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0};}
+function englishRow(id){return {id,p:0,w:0,d:0,l:0,pts:0};}
 function makeEnglishClub(city,id){
  return {id,name:city+' '+suffixes[hash(city)%suffixes.length],city,ratings:clubSportRatings('England',id)};
 }
@@ -900,8 +900,8 @@ function englishOverallTable(w,division){
  const key='England|Division '+division,clubs=w.leagues[key]||[];
  return clubs.map(club=>{
   const rows=sports.map(sp=>(w.standings[key]?.[sp]||[]).find(r=>r.id===club.id)||englishRow(club.id));
-  return {club,points:rows.reduce((n,r)=>n+r.pts,0),difference:rows.reduce((n,r)=>n+r.for-r.against,0),scored:rows.reduce((n,r)=>n+r.for,0)};
- }).sort((a,b)=>b.points-a.points||b.difference-a.difference||b.scored-a.scored||a.club.name.localeCompare(b.club.name));
+  const points=rows.reduce((n,r)=>n+r.pts,0),played=rows.reduce((n,r)=>n+r.p,0);return {club,points,played,ppg:played?points/played:0};
+ }).sort((a,b)=>b.points-a.points||b.ppg-a.ppg||a.club.name.localeCompare(b.club.name));
 }
 function finishEnglishSeason(w){
  const first=englishOverallTable(w,1),second=englishOverallTable(w,2),third=englishOverallTable(w,3);
@@ -933,7 +933,7 @@ function repairLeagueTables(w){
   w.standings[key]=w.standings[key]||{};
   sports.forEach(sp=>{
    const oldRows=Array.isArray(w.standings[key][sp])?w.standings[key][sp]:[];
-   w.standings[key][sp]=clubs.map(club=>oldRows.find(row=>row.id===club.id)||{id:club.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0});
+   w.standings[key][sp]=clubs.map(club=>oldRows.find(row=>row.id===club.id)||{id:club.id,p:0,w:0,d:0,l:0,pts:0});
   });
  });
 }
@@ -1016,7 +1016,7 @@ upgradeFootballResults();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(world));$('lastSaved').textContent='Saved on this device · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){$('lastSaved').textContent='Browser storage unavailable. This prototype cannot save on this device.';}}
 function selectedKey(){return $('country').value+'|'+$('region').value;}
 function league(){return world.leagues[selectedKey()]||[];}
-function tableFor(key,sp){const clubs=world.leagues[key]||[];const rows=world.standings?.[key]?.[sp]||[];return rows.map(row=>({...row,club:clubs.find(c=>c.id===row.id)})).filter(row=>row.club).sort((a,b)=>b.pts-a.pts||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.club.name.localeCompare(b.club.name));}
+function tableFor(key,sp){const clubs=world.leagues[key]||[];const rows=world.standings?.[key]?.[sp]||[];return rows.map(row=>({...row,club:clubs.find(c=>c.id===row.id),ppg:row.p?row.pts/row.p:0})).filter(row=>row.club).sort((a,b)=>b.pts-a.pts||b.ppg-a.ppg||a.club.name.localeCompare(b.club.name));}
 function matchPairings(clubs,round){
  const list=clubs.slice();if(list.length%2)list.push(null);const n=list.length,pairs=[];
  for(let i=0;i<n/2;i++){let a=list[i],b=list[n-1-i];if(a&&b)pairs.push(round%2?[b,a]:[a,b]);}
@@ -1199,7 +1199,7 @@ function simulateRound(persist=true){
    const handballMatch=sp==='Handball'?makeHandballMatch(home,away,h,a,r):null;
    const rows=world.standings[key][sp],rh=rows.find(x=>x.id===home.id),ra=rows.find(x=>x.id===away.id);
    updatePlayerMatch(home,away,sp,h,a,r,sp==='Cricket'?firstInnings:null,basketballMatch?.home,handballMatch?.home);updatePlayerMatch(away,home,sp,a,h,r,sp==='Cricket'?secondInnings:null,basketballMatch?.away,handballMatch?.away);
-   [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;row.for+=f;row.against+=o;if(f>o){row.w++;row.pts+=3;}else if(f===o){row.d++;row.pts+=1;}else{row.l++;}});
+   [[rh,h,a],[ra,a,h]].forEach(([row,f,o])=>{row.p++;if(f>o){row.w++;row.pts+=3;}else if(f===o){row.d++;row.pts+=1;}else{row.l++;}});
    world.results.unshift({cycle:world.cycle,season:world.season,country,region,sport:sp,home:home.name,away:away.name,h,a,...(sp==='Cricket'?{scorecard:{first:firstInnings,second:secondInnings}}:{}),...(sp==='Football'?{football:makeFootballMatch(home,away,h,a,r)}:{}),...(sp==='Basketball'?{basketball:basketballMatch}:{}),...(sp==='Handball'?{handball:handballMatch}:{})});
   });
  });
@@ -1244,13 +1244,13 @@ function updateRegions(){
 function combinedTable(key){
  const clubs=world.leagues[key]||[];
  return clubs.map(club=>{
-  const rows=sports.map(sp=>(world.standings?.[key]?.[sp]||[]).find(row=>row.id===club.id)||{p:0,w:0,d:0,l:0,for:0,against:0,pts:0});
-  return {club,p:rows.reduce((n,r)=>n+r.p,0),w:rows.reduce((n,r)=>n+r.w,0),d:rows.reduce((n,r)=>n+r.d,0),l:rows.reduce((n,r)=>n+r.l,0),for:rows.reduce((n,r)=>n+r.for,0),against:rows.reduce((n,r)=>n+r.against,0),pts:rows.reduce((n,r)=>n+r.pts,0)};
- }).sort((a,b)=>b.w-a.w||b.d-a.d||b.pts-a.pts||((b.for-b.against)-(a.for-a.against))||a.club.name.localeCompare(b.club.name));
+  const rows=sports.map(sp=>(world.standings?.[key]?.[sp]||[]).find(row=>row.id===club.id)||{p:0,w:0,d:0,l:0,pts:0});
+  const p=rows.reduce((n,r)=>n+r.p,0),pts=rows.reduce((n,r)=>n+r.pts,0);return {club,p,w:rows.reduce((n,r)=>n+r.w,0),d:rows.reduce((n,r)=>n+r.d,0),l:rows.reduce((n,r)=>n+r.l,0),pts,ppg:p?pts/p:0};
+ }).sort((a,b)=>b.w-a.w||b.d-a.d||b.ppg-a.ppg||b.pts-a.pts||a.club.name.localeCompare(b.club.name));
 }
 function renderTable(){
  const rows=combinedTable(selectedKey());
- $('viewContent').innerHTML='<div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>#</th><th>CLUB</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">FOR</th><th class="num">AGAINST</th><th class="num">PTS</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="vt-rank">'+(i+1)+'</td><td class="vt-club">'+r.club.name+'</td><td class="num">'+r.p+'</td><td class="num">'+r.w+'</td><td class="num">'+r.d+'</td><td class="num">'+r.l+'</td><td class="num">'+r.for+'</td><td class="num">'+r.against+'</td><td class="num"><strong>'+r.pts+'</strong></td></tr>').join('')+'</tbody></table></div><p class="vt-note">Combined division record across Football, Basketball, Handball and Cricket. Every win counts as one win in the overall W-D-L record.</p>';
+ $('viewContent').innerHTML='<div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>#</th><th>CLUB</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">PPG</th><th class="num">PTS</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="vt-rank">'+(i+1)+'</td><td class="vt-club">'+r.club.name+'</td><td class="num">'+r.p+'</td><td class="num">'+r.w+'</td><td class="num">'+r.d+'</td><td class="num">'+r.l+'</td><td class="num">'+r.ppg.toFixed(2)+'</td><td class="num"><strong>'+r.pts+'</strong></td></tr>').join('')+'</tbody></table></div><p class="vt-note">Combined division record across Football, Basketball, Handball and Cricket. Every win counts as one win in the overall W-D-L record.</p>';
 }
 function cricketResultText(x){
  const first=x.scorecard?.first,second=x.scorecard?.second;
