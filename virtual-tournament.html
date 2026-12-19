@@ -677,6 +677,30 @@ function addAustralianNationalLeague(w){
   sports.forEach(sp=>{w.standings[key][sp]=clubs.map(c=>({id:c.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0}));});
  });
 }
+function consolidateCountryLeagues(w){
+ if(w.countryLeaguesUnified)return;
+ const countries=[...new Set(Object.keys(w.leagues||{}).map(key=>key.split('|')[0]))];
+ countries.forEach(country=>{
+  const keys=Object.keys(w.leagues||{}).filter(key=>key.startsWith(country+'|'));
+  if(!keys.length)return;
+  const target=country+'|'+country,clubs=[],seen=new Set();
+  const combinedRows=Object.fromEntries(sports.map(sp=>[sp,[]]));
+  keys.forEach(key=>{
+   (w.leagues[key]||[]).forEach(club=>{
+    if(seen.has(club.id))return;
+    seen.add(club.id);clubs.push(club);
+    sports.forEach(sp=>{
+     const row=(w.standings?.[key]?.[sp]||[]).find(item=>item.id===club.id);
+     combinedRows[sp].push(row?{...row}:{id:club.id,p:0,w:0,d:0,l:0,pts:0,for:0,against:0});
+    });
+   });
+  });
+  w.leagues[target]=clubs;w.standings[target]=combinedRows;
+  keys.forEach(key=>{if(key!==target){delete w.leagues[key];delete w.standings[key];}});
+  (w.results||[]).forEach(match=>{if(match.country===country)match.region=country;});
+ });
+ w.countryLeaguesUnified=true;
+}
 function freshWorld(){
  const leagues={};
  leagues['New Zealand|New Zealand']=buildClubs('New Zealand','New Zealand');
@@ -902,10 +926,13 @@ function load(){
  w.leagues=w.leagues||{};w.standings=w.standings||{};w.squads=w.squads||{};w.results=Array.isArray(w.results)?w.results:[];w.history=Array.isArray(w.history)?w.history:[];
  repairAustralianClubIds(w);
  repairLeagueTables(w);
- addAustralianNationalLeague(w);
- addNorthernEuropeLeagues(w);
- addEnglishDivisions(w);
- addUSALeague(w);
+ if(!w.countryLeaguesUnified){
+  addAustralianNationalLeague(w);
+  addNorthernEuropeLeagues(w);
+  addEnglishDivisions(w);
+  addUSALeague(w);
+ }
+ consolidateCountryLeagues(w);
  repairLeagueTables(w);
  applyCountryRatings(w);
  const scotland=w.leagues['Scotland|Scotland']||[];
@@ -925,7 +952,7 @@ function upgradeFootballResults(){
 }
 upgradeFootballResults();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(world));$('lastSaved').textContent='Saved on this device · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){$('lastSaved').textContent='Browser storage unavailable. This prototype cannot save on this device.';}}
-function selectedKey(){return $('country').value+'|'+$('region').value;}
+function selectedKey(){const country=$('country').value;return country+'|'+country;}
 function league(){return world.leagues[selectedKey()]||[];}
 function tableFor(key,sp){const clubs=world.leagues[key]||[];const rows=world.standings?.[key]?.[sp]||[];return rows.map(row=>({...row,club:clubs.find(c=>c.id===row.id)})).filter(row=>row.club).sort((a,b)=>b.pts-a.pts||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.club.name.localeCompare(b.club.name));}
 function matchPairings(clubs,round){
@@ -1116,7 +1143,7 @@ function simulateRound(persist=true){
  });
  world.results=world.results.slice(0,1200);
  world.cycle++;
- if(world.cycle>21){finishEnglishSeason(world);world.cycle=1;world.season++;world.history.unshift({season:world.season-1,endedAt:Date.now()});}
+ if(world.cycle>21){world.cycle=1;world.season++;world.history.unshift({season:world.season-1,endedAt:Date.now()});}
  world.lastCycleAt=Date.now();if(persist)save();
 }
 let catchUpRunning=false;
@@ -1145,16 +1172,21 @@ function catchUp(){
  setTimeout(runNext,0);
 }
 function updateRegions(){
- const country=$('country').value,sel=$('region'),previous=sel.value;
- const choices=Object.keys(world.leagues||{}).filter(key=>key.startsWith(country+'|')).map(key=>key.slice(country.length+1));
- const ordered=country==='Australia'?['East','South','North'].filter(r=>choices.includes(r)):country==='England'?['Division 1','Division 2','Division 3'].filter(r=>choices.includes(r)):country==='USA'?usaDivisions.map(d=>d.name).filter(r=>choices.includes(r)):choices;
- sel.innerHTML=ordered.map(r=>'<option value="'+r+'">'+(r==='New Zealand'?'New Zealand National League':country==='England'?'English '+r:r+' Domestic League')+'</option>').join('');
- if(ordered.includes(previous))sel.value=previous;
- $('regionLabel').textContent=country==='Australia'?'National group':country==='USA'?'Conference division':country==='Argentina'||country==='Bolivia'||country==='Brazil'||country==='Chile'||country==='Colombia'||country==='Ecuador'||country==='Guyana'||country==='Paraguay'||country==='Peru'||country==='Suriname'||country==='Uruguay'||country==='Venezuela'?'National league':'Domestic league';
+ const country=$('country').value,sel=$('region');
+ sel.innerHTML='<option value="'+country+'">National League</option>';
+ sel.value=country;
+ $('regionLabel').textContent='Competition';
+}
+function combinedTable(key){
+ const clubs=world.leagues[key]||[];
+ return clubs.map(club=>{
+  const rows=sports.map(sp=>(world.standings?.[key]?.[sp]||[]).find(row=>row.id===club.id)||{p:0,w:0,d:0,l:0,for:0,against:0,pts:0});
+  return {club,p:rows.reduce((n,r)=>n+r.p,0),w:rows.reduce((n,r)=>n+r.w,0),d:rows.reduce((n,r)=>n+r.d,0),l:rows.reduce((n,r)=>n+r.l,0),for:rows.reduce((n,r)=>n+r.for,0),against:rows.reduce((n,r)=>n+r.against,0),pts:rows.reduce((n,r)=>n+r.pts,0)};
+ }).sort((a,b)=>b.pts-a.pts||((b.for-b.against)-(a.for-a.against))||b.for-a.for||a.club.name.localeCompare(b.club.name));
 }
 function renderTable(){
- const rows=tableFor(selectedKey(),$('sport').value),sp=$('sport').value;
- $('viewContent').innerHTML='<div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>#</th><th>CLUB</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">FOR</th><th class="num">AGAINST</th><th class="num">PTS</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="vt-rank">'+(i+1)+'</td><td class="vt-club">'+r.club.name+'</td><td class="num">'+r.p+'</td><td class="num">'+r.w+'</td><td class="num">'+r.l+'</td><td class="num">'+r.for+'</td><td class="num">'+r.against+'</td><td class="num"><strong>'+r.pts+'</strong></td></tr>').join('')+'</tbody></table></div><p class="vt-note">Standings are separate for each sport. A win earns 3 points and a draw earns 1 point.</p>';
+ const rows=combinedTable(selectedKey());
+ $('viewContent').innerHTML='<div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>#</th><th>CLUB</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">FOR</th><th class="num">AGAINST</th><th class="num">PTS</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="vt-rank">'+(i+1)+'</td><td class="vt-club">'+r.club.name+'</td><td class="num">'+r.p+'</td><td class="num">'+r.w+'</td><td class="num">'+r.d+'</td><td class="num">'+r.l+'</td><td class="num">'+r.for+'</td><td class="num">'+r.against+'</td><td class="num"><strong>'+r.pts+'</strong></td></tr>').join('')+'</tbody></table></div><p class="vt-note">One combined national ladder. Football, Basketball, Handball and Cricket all contribute equally: a win earns 3 points and a draw earns 1 point.</p>';
 }
 function cricketResultText(x){
  const first=x.scorecard?.first,second=x.scorecard?.second;
@@ -1232,27 +1264,17 @@ function renderPlayers(){
  $('playerClub').addEventListener('change',renderPlayers);
 }
 function renderPathway(){
- const country=$('country').value;
- if(country==='Australia'){
- const cards=['East','South','North'].map(group=>{const key='Australia|'+group,clubs=world.leagues[key]||[],table=tableFor(key,$('sport').value);return '<article class="vt-comp"><strong>'+group+' Group · '+clubs.length+' clubs</strong><p>Current leader: '+(table[0]?.club.name||'—')+'</p></article>';});
- $('viewContent').innerHTML='<div class="vt-comp"><strong>Australian National League · 30 clubs</strong><p>Three regional groups of ten. East covers NSW outside Northern NSW and the ACT; South covers WA, SA, Victoria and Tasmania; North covers Queensland, Northern NSW and the NT.</p><p>One unified national league structure. Former state leagues have been abolished.</p></div><div class="vt-competition-grid" style="margin-top:10px">'+cards.join('')+'</div>';
- }else if(country==='USA'){
- const cards=usaDivisions.map(d=>{const key='USA|'+d.name,clubs=world.leagues[key]||[],table=tableFor(key,$('sport').value);return '<article class="vt-comp"><strong>'+d.division+' Division · '+clubs.length+' clubs</strong><p>'+d.conference+' Conference</p><p>Current leader: '+(table[0]?.club.name||'—')+'</p></article>';});
- $('viewContent').innerHTML='<div class="vt-comp"><strong>United States National League · 90 clubs</strong><p>Two conferences, six divisions and 15 clubs per division. Every state is represented, with additional clubs allocated to larger state markets.</p><p>Regular-season division structure only. Playoffs and finals have not been added.</p></div><div class="vt-competition-grid" style="margin-top:10px">'+cards.join('')+'</div>';
- }else if(country==='England'){
- const divisions=[1,2,3].map(n=>{const key='England|Division '+n,table=englishOverallTable(world,n);return '<article class="vt-comp"><strong>English Division '+n+' · '+(world.leagues[key]||[]).length+' clubs</strong><p>Current leader: '+(table[0]?.club.name||'—')+'</p></article>';});
- $('viewContent').innerHTML='<div class="vt-comp"><strong>English national league system</strong><p>Three national divisions of 16 clubs each. At the end of each 21-cycle season, the top three in Divisions 2 and 3 are promoted and the bottom three in Divisions 1 and 2 are relegated. Rankings use combined points across all four sports.</p></div><div class="vt-competition-grid" style="margin-top:10px">'+divisions.join('')+'</div><p class="vt-note">Division 1 champions will qualify for continental competition when continental tournaments are introduced.</p>';
- }else{
- $('viewContent').innerHTML='<div class="vt-comp"><strong>'+country+' Domestic League</strong><p>One national domestic competition with '+(world.leagues[country+'|'+country]||[]).length+' clubs. Clubs compete in the four-sport ACSAD format and will be connected to the continental qualification pathway in a later development stage.</p></div>';
- }
+ const country=$('country').value,clubs=world.leagues[country+'|'+country]||[];
+ const leaders=combinedTable(country+'|'+country);
+ $('viewContent').innerHTML='<div class="vt-comp"><strong>'+country+' National League · '+clubs.length+' clubs</strong><p>All domestic clubs compete in one national table. Football, Basketball, Handball and Cricket results are combined into a single championship ladder.</p><p>Current overall leader: '+(leaders[0]?.club.name||'—')+'</p></div><p class="vt-note">Every club has one position in the national standings. The sport selector remains available for viewing that sport’s fixtures, results and player statistics.</p>';
 }
 function render(){
- const country=$('country').value,region=$('region').value,sp=$('sport').value,key=selectedKey();
- $('competitionTag').textContent=country.toUpperCase()+' · '+region.toUpperCase();
- $('competitionTitle').textContent=country==='Australia'?'Australia '+region+' Group':country==='England'?'English '+region:country==='USA'?'USA '+region+' Division':country+' Domestic League';
- $('competitionSub').textContent=sp+' · Season '+world.season+' · '+(country==='England'?'National division':country==='USA'?'90-club national league · '+(region.startsWith('West')?'Western':'Eastern')+' Conference':country==='Australia'?'National league group':'Domestic competition');
+ const country=$('country').value,sp=$('sport').value,key=selectedKey();
+ $('competitionTag').textContent=country.toUpperCase()+' · NATIONAL LEAGUE';
+ $('competitionTitle').textContent=country+' National League';
+ $('competitionSub').textContent='Combined four-sport country championship · Season '+world.season;
  $('clubCount').textContent=league().length;
- $('playedCount').textContent=world.standings[key][sp].reduce((n,r)=>n+r.p,0);
+ $('playedCount').textContent=sports.reduce((n,sport)=>n+(world.standings[key][sport]||[]).reduce((sum,row)=>sum+row.p,0),0);
  $('cycleCount').textContent=world.cycle+' / 21';
  $('cyclePill').textContent='Season '+world.season+' · Cycle '+world.cycle;
  $('statusPill').textContent='WORLD RUNNING';
