@@ -655,6 +655,7 @@ const australianGroups={
 };
 function addAustralianNationalLeague(w){
  w.leagues=w.leagues||{};w.standings=w.standings||{};w.squads=w.squads||{};
+ if(['East','South','North'].every(g=>(w.leagues['Australia|'+g]||[]).length===10)&&Object.keys(w.leagues).filter(k=>k.startsWith('Australia|')).length===3)return;
  const oldKeys=Object.keys(w.leagues).filter(k=>k.startsWith('Australia|'));
  const oldIds=new Set(oldKeys.flatMap(k=>(w.leagues[k]||[]).map(c=>c.id)));
  oldIds.forEach(id=>{delete w.squads[id];});
