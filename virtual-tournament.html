@@ -1191,10 +1191,16 @@ function cricketCardHTML(inn,heading){
  const economy=b=>b.balls?(b.runs/(b.balls/6)).toFixed(2):'0.00';
  return '<h4>'+heading+' · '+inn.total+'/'+inn.wickets+' ('+inn.overs+' ov)</h4><div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>BATTER</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th><th class="num">SR</th></tr></thead><tbody>'+inn.batters.filter(p=>p.balls||p.runs||p.out).map(p=>'<tr><td>'+p.name+'<div class="vt-player-club">'+p.dismissal+'</div></td><td class="num"><b>'+p.runs+'</b></td><td class="num">'+p.balls+'</td><td class="num">'+p.fours+'</td><td class="num">'+p.sixes+'</td><td class="num">'+strike(p)+'</td></tr>').join('')+'</tbody></table></div><p class="vt-note">Extras: '+inn.extras+' · Total: '+inn.total+'/'+inn.wickets+'</p><h4>Bowling</h4><div class="vt-tablewrap"><table class="vt-table"><thead><tr><th>BOWLER</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th><th class="num">Econ</th></tr></thead><tbody>'+inn.bowlers.map(b=>'<tr><td>'+b.name+'</td><td class="num">'+Math.floor(b.balls/6)+'.'+(b.balls%6)+'</td><td class="num">'+b.maidens+'</td><td class="num">'+b.runs+'</td><td class="num"><b>'+b.wickets+'</b></td><td class="num">'+economy(b)+'</td></tr>').join('')+'</tbody></table></div>';
 }
+function randomFinalSport(exclude=[]){const choices=sports.filter(s=>!exclude.includes(s));return choices[Math.floor(Math.random()*choices.length)];}
+function finalScore(sport,home,away,seed){const r=rand(hash(seed)),rh=home.ratings[sport],ra=away.ratings[sport];let h,a;if(sport==='Football'){h=Math.floor(r()*4);a=Math.floor(r()*4);if(h===a)a=(a+1)%4;}else if(sport==='Basketball'){h=70+Math.floor(r()*35)+Math.round((rh-ra)*.25);a=70+Math.floor(r()*35);if(h===a)h++;}else if(sport==='Handball'){h=20+Math.floor(r()*17)+Math.round((rh-ra)*.12);a=20+Math.floor(r()*17);if(h===a)h++;}else{h=120+Math.floor(r()*100)+Math.round((rh-ra)*.5);a=120+Math.floor(r()*100);if(h===a)h++;}return {h,a};}
+function recordFinalMatch(key,stage,home,away,sport,gameNo=1){const [country,region]=key.split('|'),score=finalScore(sport,home,away,key+world.season+stage+gameNo+home.id+away.id);world.results.unshift({season:world.season,cycle:world.cycle,country,region,sport,home:home.name,away:away.name,h:score.h,a:score.a,stage,final:true,gameNo});return score.h>score.a?home:away;}
+function initialiseEightTeamFinals(){world.eightTeamFinals=world.eightTeamFinals||{};Object.keys(world.leagues).forEach(key=>{const clubs=world.leagues[key]||[];if(clubs.length!==8||world.eightTeamFinals[key]?.season===world.season)return;const table=combinedTable(key),first=table[0]?.club,second=table[1]?.club,third=table[2]?.club,fourth=table[3]?.club;if(!first||!second||!third||!fourth)return;world.eightTeamFinals[key]={season:world.season,stage:'semifinals',semis:[{home:first,away:fourth,sport:randomFinalSport(),winner:null},{home:second,away:third,sport:randomFinalSport(),winner:null}],grandFinal:null,champion:null};});}
+function playEightTeamFinals(){initialiseEightTeamFinals();Object.entries(world.eightTeamFinals||{}).forEach(([key,f])=>{if(f.season!==world.season||f.champion)return;if(world.cycle===15){f.semis.forEach((m,i)=>{if(!m.winner)m.winner=recordFinalMatch(key,'Semi-final '+(i+1),m.home,m.away,m.sport);});if(f.semis.every(m=>m.winner)){const a=f.semis[0].winner,b=f.semis[1].winner,sportsPicked=[];while(sportsPicked.length<3)sportsPicked.push(randomFinalSport(sportsPicked));f.grandFinal={home:a,away:b,sports:sportsPicked,wins:{[a.id]:0,[b.id]:0},games:[],winner:null};}}else if(world.cycle>=16&&world.cycle<=18&&f.grandFinal&&!f.grandFinal.winner){const g=f.grandFinal,idx=g.games.length;if(idx>=3)return;const sport=g.sports[idx],winner=recordFinalMatch(key,'Grand Final · Game '+(idx+1),g.home,g.away,sport,idx+1);g.games.push({sport,winner:winner.id,home:g.home.id,away:g.away.id});g.wins[winner.id]++;if(g.wins[winner.id]>=2){g.winner=winner;f.champion=winner.name;}}});}
 function simulateRound(persist=true){
+ if(world.cycle>=15){playEightTeamFinals();world.results=world.results.slice(0,1200);world.cycle++;if(world.cycle>18||Object.values(world.eightTeamFinals||{}).filter(f=>f.season===world.season).every(f=>f.champion))finalizeSeasonAndReset();world.lastCycleAt=Date.now();if(persist)save();return;}
  const sp=sports[(world.cycle-1)%sports.length];
  Object.keys(world.leagues).forEach(key=>{
-  const [country,region]=key.split('|'),clubs=world.leagues[key],roundNo=Math.floor((world.cycle-1)/sports.length);
+  const [country,region]=key.split('|'),clubs=world.leagues[key],roundNo=world.cycle-1;
   matchPairings(clubs,roundNo).forEach(([home,away],idx)=>{
    const ratingH=home.ratings[sp],ratingA=away.ratings[sp],r=rand(hash(key+sp+world.season+world.cycle+home.id+away.id+idx));
    let h,a;
@@ -1221,21 +1227,10 @@ function simulateRound(persist=true){
  });
  world.results=world.results.slice(0,1200);
  world.cycle++;
- if(world.cycle>14){
-  finalizeUSASeason();
-  if(world.leagues["England|Division 1"])finishEnglishSeason(world);
-  world.cycle=1;
-  world.history.unshift({season:world.season,endedAt:Date.now()});
-  world.season++;
-  Object.keys(world.leagues).forEach(key=>{
-   const clubs=world.leagues[key]||[];
-   world.standings[key]=world.standings[key]||{};
-   sports.forEach(sport=>{world.standings[key][sport]=clubs.map(club=>({id:club.id,p:0,w:0,d:0,l:0,pts:0}));});
-  });
-  world.usaSeasonStats=freshUSASeasonStats(world,world.season);
- }
+ if(world.cycle===15)initialiseEightTeamFinals();
  world.lastCycleAt=Date.now();if(persist)save();
 }
+function finalizeSeasonAndReset(){finalizeUSASeason();if(world.leagues["England|Division 1"])finishEnglishSeason(world);world.history.unshift({season:world.season,endedAt:Date.now()});world.cycle=1;world.season++;Object.keys(world.leagues).forEach(key=>{const clubs=world.leagues[key]||[];world.standings[key]=world.standings[key]||{};sports.forEach(sport=>{world.standings[key][sport]=clubs.map(club=>({id:club.id,p:0,w:0,d:0,l:0,pts:0}));});});world.usaSeasonStats=freshUSASeasonStats(world,world.season);save();}
 let catchUpRunning=false;
 function catchUp(){
  const now=Date.now(),interval=8*60*60*1000,start=world.lastCycleAt;
@@ -1453,8 +1448,8 @@ function render(){
  $('competitionSub').textContent=(format?'8-club format set · '+format.description+' · ':'Combined four-sport division · ' )+'Season '+world.season;
  $('clubCount').textContent=league().length;
  $('playedCount').textContent=sports.reduce((n,sport)=>n+(world.standings[key][sport]||[]).reduce((sum,row)=>sum+row.p,0),0);
- $('cycleCount').textContent=world.cycle+' / 14';
- $('cyclePill').textContent='Season '+world.season+' · Cycle '+world.cycle;
+ $('cycleCount').textContent=world.cycle<=14?world.cycle+' / 14':world.cycle===15?'Semi-finals':'Grand Final';
+ $('cyclePill').textContent='Season '+world.season+' · '+(world.cycle<=14?'Cycle '+world.cycle:world.cycle===15?'Semi-finals':'Grand Final');
  $('statusPill').textContent='WORLD RUNNING';
  document.querySelectorAll('.vt-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
  if(view==='match')renderMatchPage();else ({table:renderTable,fixtures:renderFixtures,clubs:renderClubs,players:renderPlayers,pathway:renderPathway}[view])();
