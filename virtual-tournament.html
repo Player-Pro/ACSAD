@@ -1425,10 +1425,11 @@ function leagueFormat(clubs){
  if(clubs.length===8)return {
   clubs:8,
   rounds:14,
-  cycles:56,
+  cycles:14,
+  sportsPerRound:1,
   finals:{qualifiers:4,rounds:['Semi-finals','Grand Final'],matches:[['1st','4th'],['2nd','3rd']]},
   continentalPlaces:2,
-  description:'14 rounds per team across the four-sport competition · 56 world cycles per season · top 4 to knockout finals · top 2 qualify for continental competition'
+  description:'14 rounds per team · one dedicated sport per round · 14 world cycles per season · top 4 to knockout finals · top 2 qualify for continental competition'
  };
  return null;
 }
