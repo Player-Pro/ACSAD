@@ -1422,7 +1422,14 @@ function renderPathway(){
  $('viewContent').innerHTML='<div class="vt-comp"><strong>'+country+' · National pathway</strong><p>Domestic divisions remain separate. Clubs qualify through their own division standings, with the overall championship record combining results from all four sports.</p><p>Current leading club in this division: '+(leaders[0]?.club.name||'—')+'</p></div>';
 }
 function leagueFormat(clubs){
- if(clubs.length===8)return {clubs:8,rounds:14,cycles:56,description:'14 rounds per sport · 56 world cycles per season'};
+ if(clubs.length===8)return {
+  clubs:8,
+  rounds:14,
+  cycles:56,
+  finals:{qualifiers:4,rounds:['Semi-finals','Grand Final'],matches:[['1st','4th'],['2nd','3rd']]},
+  continentalPlaces:2,
+  description:'14 rounds per sport · 56 world cycles per season · top 4 to knockout finals · top 2 qualify for continental competition'
+ };
  return null;
 }
 function render(){
