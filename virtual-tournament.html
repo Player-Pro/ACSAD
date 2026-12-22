@@ -84,7 +84,7 @@ body{background:radial-gradient(circle at 85% 0%,#173657 0,transparent 34%),var(
 </aside>
 <section class="vt-panel">
 <div class="vt-mainhead"><div><span class="vt-tag" id="competitionTag">AUSTRALIA · WESTERN AUSTRALIA</span><h2 id="competitionTitle">Western Australia League</h2><p id="competitionSub">Domestic competition · Season 1</p></div><span class="vt-pill" id="statusPill">LIVE WORLD</span></div>
-<div class="vt-summary"><div class="vt-stat"><small>Clubs</small><strong id="clubCount">8</strong></div><div class="vt-stat"><small>Played</small><strong id="playedCount">0</strong></div><div class="vt-stat"><small>World cycle</small><strong id="cycleCount">1 / 21</strong></div></div>
+<div class="vt-summary"><div class="vt-stat"><small>Clubs</small><strong id="clubCount">8</strong></div><div class="vt-stat"><small>Played</small><strong id="playedCount">0</strong></div><div class="vt-stat"><small>World cycle</small><strong id="cycleCount">1 / 14</strong></div></div>
 <div class="vt-tabs" role="group" aria-label="Competition view"><button class="vt-tab" data-view="table" aria-pressed="true">STANDINGS</button><button class="vt-tab" data-view="fixtures" aria-pressed="false">FIXTURES & RESULTS</button><button class="vt-tab" data-view="clubs" aria-pressed="false">CLUBS</button><button class="vt-tab" data-view="players" aria-pressed="false">PLAYERS & STATS</button><button class="vt-tab" data-view="pathway" aria-pressed="false">NATIONAL PATHWAY</button></div>
 <div id="viewContent" aria-live="polite"></div>
 <p class="vt-note">Fictional clubs and athletes. Real countries and regional structures are used only as the world-building framework.</p>
@@ -1221,7 +1221,19 @@ function simulateRound(persist=true){
  });
  world.results=world.results.slice(0,1200);
  world.cycle++;
- if(world.cycle>21){finalizeUSASeason();world.cycle=1;world.season++;world.history.unshift({season:world.season-1,endedAt:Date.now()});world.usaSeasonStats=freshUSASeasonStats(world,world.season);}
+ if(world.cycle>14){
+  finalizeUSASeason();
+  world.cycle=1;
+  world.history.unshift({season:world.season,endedAt:Date.now()});
+  world.season++;
+  Object.keys(world.leagues).forEach(key=>{
+   const clubs=world.leagues[key]||[];
+   world.standings[key]=world.standings[key]||{};
+   sports.forEach(sport=>{world.standings[key][sport]=clubs.map(club=>({id:club.id,p:0,w:0,d:0,l:0,pts:0}));});
+  });
+  if(world.leagues["England|Division 1"])finishEnglishSeason(world);
+  world.usaSeasonStats=freshUSASeasonStats(world,world.season);
+ }
  world.lastCycleAt=Date.now();if(persist)save();
 }
 let catchUpRunning=false;
@@ -1404,7 +1416,7 @@ function renderPlayers(){
 }
 function usaQualificationCard(conference,qualification){
  const data=qualification?.conferences?.[conference];
- if(!data)return '<article class="vt-comp"><strong>'+conference+' Conference</strong><p>No completed-season qualification table yet. The engine will create it when cycle 21 finishes.</p></article>';
+ if(!data)return '<article class="vt-comp"><strong>'+conference+' Conference</strong><p>No completed-season qualification table yet. The engine will create it when cycle 14 finishes.</p></article>';
  const row=x=>'<li><b>#'+x.conferenceRank+' '+x.club.name+'</b> <span class="vt-muted">('+x.w+'W · '+x.d+'D · '+x.l+'L · '+x.ppg.toFixed(2)+' PPG)</span></li>';
  return '<article class="vt-comp"><strong>'+conference+' Conference · Season '+qualification.season+'</strong><p><b>Division winners · first-round byes</b></p><ol>'+data.divisionWinners.map(row).join('')+'</ol><p><b>Automatic qualifiers · 12 clubs</b></p><ol>'+data.automatic.map(row).join('')+'</ol><p><b>Fourth bye · detected automatically</b></p><p>'+(data.fourthBye?'<b>'+data.fourthBye.club.name+'</b> · highest-ranked non-division winner among the 12 automatic qualifiers.':'No fourth-bye candidate was available.')+'</p><p><b>Wildcard Playoff · places 13–20</b></p><ol start="13">'+data.wildcard.map(row).join('')+'</ol><p class="vt-note">Four of these eight clubs will qualify through the Wildcard Playoff.</p></article>';
 }
@@ -1415,7 +1427,7 @@ function renderPathway(){
   const current=world.usaSeasonStats;
   const currentData=buildUSAQualification(current||freshUSASeasonStats(world,world.season),world.season);
   const display=latest||null;
-  $('viewContent').innerHTML='<div class="vt-comp"><strong>USA · End-of-season qualification engine</strong><p>The engine records each USA match during the home-and-away season. When cycle 21 finishes, it freezes both conference tables and identifies the 12 automatic qualifiers, eight Wildcard Playoff entrants, three division-winner byes and the fourth bye.</p><p>'+(display?'Latest completed qualification: Season '+display.season+'.':'No completed USA season yet. Current-season positions are shown as a live preview below.')+'</p></div><div class="vt-competition-grid">'+usaQualificationCard('Eastern',display||currentData)+usaQualificationCard('Western',display||currentData)+'</div><p class="vt-note">The live preview is not final. The completed-season snapshot is preserved when the next season begins. Four Wildcard Playoff winners will later complete each conference’s 16-team finals field.</p>';
+  $('viewContent').innerHTML='<div class="vt-comp"><strong>USA · End-of-season qualification engine</strong><p>The engine records each USA match during the home-and-away season. When cycle 14 finishes, it freezes both conference tables and identifies the 12 automatic qualifiers, eight Wildcard Playoff entrants, three division-winner byes and the fourth bye.</p><p>'+(display?'Latest completed qualification: Season '+display.season+'.':'No completed USA season yet. Current-season positions are shown as a live preview below.')+'</p></div><div class="vt-competition-grid">'+usaQualificationCard('Eastern',display||currentData)+usaQualificationCard('Western',display||currentData)+'</div><p class="vt-note">The live preview is not final. The completed-season snapshot is preserved when the next season begins. Four Wildcard Playoff winners will later complete each conference’s 16-team finals field.</p>';
   return;
  }
  const leaders=combinedTable(selectedKey());
@@ -1441,7 +1453,7 @@ function render(){
  $('competitionSub').textContent=(format?'8-club format set · '+format.description+' · ':'Combined four-sport division · ' )+'Season '+world.season;
  $('clubCount').textContent=league().length;
  $('playedCount').textContent=sports.reduce((n,sport)=>n+(world.standings[key][sport]||[]).reduce((sum,row)=>sum+row.p,0),0);
- $('cycleCount').textContent=world.cycle+' / 21';
+ $('cycleCount').textContent=world.cycle+' / 14';
  $('cyclePill').textContent='Season '+world.season+' · Cycle '+world.cycle;
  $('statusPill').textContent='WORLD RUNNING';
  document.querySelectorAll('.vt-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
