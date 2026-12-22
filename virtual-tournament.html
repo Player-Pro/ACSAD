@@ -1223,6 +1223,7 @@ function simulateRound(persist=true){
  world.cycle++;
  if(world.cycle>14){
   finalizeUSASeason();
+  if(world.leagues["England|Division 1"])finishEnglishSeason(world);
   world.cycle=1;
   world.history.unshift({season:world.season,endedAt:Date.now()});
   world.season++;
@@ -1231,7 +1232,6 @@ function simulateRound(persist=true){
    world.standings[key]=world.standings[key]||{};
    sports.forEach(sport=>{world.standings[key][sport]=clubs.map(club=>({id:club.id,p:0,w:0,d:0,l:0,pts:0}));});
   });
-  if(world.leagues["England|Division 1"])finishEnglishSeason(world);
   world.usaSeasonStats=freshUSASeasonStats(world,world.season);
  }
  world.lastCycleAt=Date.now();if(persist)save();
